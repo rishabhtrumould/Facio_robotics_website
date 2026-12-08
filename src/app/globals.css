@@ -1,25 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #0b0b0b;
+  --background: #121212;
+  --foreground: #ededed;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-ink: #0b0b0b;
-  --color-mute: #5c5f66;
-  --color-line: #e7e7e4;
-  --color-paper: #f7f7f5;
-  --color-mint: #b8f5d0;
-  --color-mint-deep: #19a463;
-  --color-teal: #0f766e;
+  --color-canvas: #121212;
+  --color-paper: #1a1a1a;
+  --color-ink: #ededed;
+  --color-mute: #8f8f8f;
+  --color-line: #2e2e2e;
+  --color-mint: #3ecf8e;
   --color-danger-low: #f59a6a;
   --color-danger-med: #de5a2c;
-  --color-danger-high: #a3261a;
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-space-grotesk);
+  --color-danger-high: #c2321f;
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 html {
@@ -29,15 +30,18 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-feature-settings: "cv11", "ss01";
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
+::selection {
+  background: rgb(62 207 142 / 0.3);
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-mint-deep);
+  outline: 2px solid var(--color-mint);
   outline-offset: 2px;
 }
 

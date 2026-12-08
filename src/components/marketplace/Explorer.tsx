@@ -45,7 +45,7 @@ function DangerPill({ d }: { d: Danger }) {
 
 function DoablePill({ f }: { f: Doable }) {
   const cls =
-    f === "Y" ? "bg-teal text-white" : f === "P" ? "bg-teal/15 text-teal" : "bg-line text-mute";
+    f === "Y" ? "bg-mint text-black" : f === "P" ? "bg-mint/15 text-mint" : "bg-line text-mute";
   return (
     <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
       {DOABLE[f].short}
@@ -67,8 +67,8 @@ function Chip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${
-        active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink/40"
+      className={`inline-flex min-h-9 items-center gap-1.5 rounded-md border px-3.5 text-sm font-medium transition-colors ${
+        active ? "border-mint bg-mint/10 text-mint" : "border-line bg-canvas text-ink hover:border-ink/40"
       }`}
     >
       {children}
@@ -82,15 +82,15 @@ function Spotlight({ onSeeAll }: { onSeeAll: () => void }) {
   const list = APPS.filter((a) => a.danger === "H" && a.doable === "Y").sort((a, b) => b.marketM - a.marketM);
   const top = list.slice(0, 9);
   return (
-    <section className="bg-ink text-white">
+    <section className="border-y border-line bg-paper">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-mint">Dangerous jobs</p>
-            <h2 className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-mint">Dangerous jobs</p>
+            <h2 className="mt-3 font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
               {list.length} jobs that can kill or maim, and a robot could do today.
             </h2>
-            <p className="mt-4 text-lg text-white/65">
+            <p className="mt-4 text-lg text-ink/65">
               {fmtMoney(sum(list, (a) => a.marketM))} a year of US labor in work that is high-danger and repeatable
               enough for a robot now. Ranked by labor spend.
             </p>
@@ -98,27 +98,27 @@ function Spotlight({ onSeeAll }: { onSeeAll: () => void }) {
           <button
             type="button"
             onClick={onSeeAll}
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-mint px-5 py-2.5 font-medium text-ink transition hover:bg-white lg:self-auto"
+            className="inline-flex shrink-0 items-center gap-2 self-start rounded-md bg-mint px-4 py-2 font-medium text-black transition hover:bg-mint/85 lg:self-auto"
           >
             See all {list.length} <span aria-hidden>↓</span>
           </button>
         </div>
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-lg bg-line sm:grid-cols-2 lg:grid-cols-3">
           {top.map((a, i) => (
-            <li key={a.id} className="flex flex-col gap-3 bg-ink p-6">
+            <li key={a.id} className="flex flex-col gap-3 bg-paper p-6 transition-colors hover:bg-[#232323]">
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-sm text-white/45 tabular">{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-display text-2xl font-bold tabular">{fmtMoney(a.marketM)}</span>
+                <span className="text-sm text-ink/45 tabular">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-2xl font-medium tabular">{fmtMoney(a.marketM)}</span>
               </div>
               <div>
                 <h3 className="text-lg font-semibold leading-snug">{a.name}</h3>
-                <p className="text-sm text-white/50">{a.industry}</p>
+                <p className="text-sm text-ink/50">{a.industry}</p>
               </div>
-              <p className="text-sm text-white/75">
+              <p className="text-sm text-ink/75">
                 <span className="font-medium text-[#F59A6A]">Risk: </span>
                 {a.dangerWhy}
               </p>
-              <p className="mt-auto text-sm text-white/50">
+              <p className="mt-auto text-sm text-ink/50">
                 {fmtWorkers(a.workersK)} US workers · {a.open ? "No mobile robot doing it today" : a.whoToday}
               </p>
             </li>
@@ -133,8 +133,8 @@ function Spotlight({ onSeeAll }: { onSeeAll: () => void }) {
 
 function mix(t: number) {
   // sequential teal ramp, near-surface -> #0F766E
-  const a = [227, 242, 239];
-  const b = [15, 118, 110];
+  const a = [36, 36, 36];
+  const b = [62, 207, 142];
   const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
   return `rgb(${c.join(",")})`;
 }
@@ -173,12 +173,12 @@ function Matrix({ onPick, f }: { onPick: (d: Danger, x: Doable) => void; f: Filt
                   onClick={() => onPick(c.d, c.x)}
                   aria-label={`${DANGER[c.d].label}, ${DOABLE[c.x].label}: ${c.n} applications, ${fmtMoney(c.m)} a year. Show in table.`}
                   className={`group flex aspect-[4/3] flex-col items-start justify-between rounded-md p-3 text-left transition sm:p-4 ${
-                    active ? "ring-2 ring-ink ring-offset-2" : "hover:ring-2 hover:ring-ink/30"
+                    active ? "ring-2 ring-ink ring-offset-2 ring-offset-canvas" : "hover:ring-2 hover:ring-ink/30"
                   }`}
-                  style={{ background: mix(t), color: dark ? "#fff" : "#0b0b0b" }}
+                  style={{ background: mix(t), color: dark ? "#0b0b0b" : "#ededed" }}
                 >
-                  <span className="font-display text-xl font-bold tabular sm:text-3xl">{fmtMoney(c.m)}</span>
-                  <span className={`text-xs sm:text-sm ${dark ? "text-white/85" : "text-ink/75"}`}>
+                  <span className="font-display text-xl font-medium tabular sm:text-3xl">{fmtMoney(c.m)}</span>
+                  <span className={`text-xs sm:text-sm ${dark ? "text-ink/85" : "text-ink/75"}`}>
                     {c.n} application{c.n === 1 ? "" : "s"}
                   </span>
                 </button>
@@ -254,7 +254,7 @@ function SectorChart({ onPick, f }: { onPick: (s: string) => void; f: Filters })
               {hover === r.s && (
                 <div
                   role="tooltip"
-                  className="pointer-events-none absolute left-[11rem] top-full z-10 mt-1 w-56 rounded-lg border border-line bg-white p-3 text-xs shadow-lg sm:left-[15rem]"
+                  className="pointer-events-none absolute left-[11rem] top-full z-10 mt-1 w-56 rounded-lg border border-line bg-canvas p-3 text-xs shadow-lg sm:left-[15rem]"
                 >
                   <div className="mb-1.5 font-semibold">{r.s}</div>
                   {DANGERS.map((d) => (
@@ -310,7 +310,7 @@ function Detail({ a }: { a: App }) {
         {a.automatedBasis && <p className="text-mute">{a.automatedBasis}</p>}
         <p className="text-xs text-mute">
           <span className="font-medium text-ink">Sizing basis:</span> {a.basis}
-          {a.sourced && <span className="ml-1.5 rounded bg-teal/10 px-1.5 py-0.5 font-medium text-teal">Sourced</span>}
+          {a.sourced && <span className="ml-1.5 rounded bg-mint/10 px-1.5 py-0.5 font-medium text-mint">Sourced</span>}
         </p>
       </div>
       {ind && (
@@ -367,7 +367,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
   return (
     <div>
       {/* filters */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-4 sm:p-5">
+      <div className="flex flex-col gap-4 rounded-lg border border-line bg-paper p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row">
           <label className="relative flex-1">
             <span className="sr-only">Search applications</span>
@@ -376,7 +376,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
               value={f.q}
               onChange={(e) => setF({ ...f, q: e.target.value })}
               placeholder="Search jobs, industries or companies…"
-              className="h-11 w-full rounded-full border border-line bg-white px-5 text-sm outline-none placeholder:text-mute/70 focus:border-ink"
+              className="h-11 w-full rounded-md border border-line bg-canvas px-5 text-sm outline-none placeholder:text-mute/70 focus:border-ink"
             />
           </label>
           <label className="sm:w-72">
@@ -384,7 +384,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
             <select
               value={f.sector}
               onChange={(e) => setF({ ...f, sector: e.target.value })}
-              className="h-11 w-full rounded-full border border-line bg-white px-4 text-sm outline-none focus:border-ink"
+              className="h-11 w-full rounded-md border border-line bg-canvas px-4 text-sm outline-none focus:border-ink"
             >
               <option value="all">All sectors</option>
               {SECTORS.map((s) => (
@@ -427,7 +427,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
       </p>
 
       {/* table */}
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
+      <div className="mt-3 overflow-x-auto rounded-lg border border-line">
         <table className="w-full min-w-[760px] border-collapse text-sm">
           <thead className="bg-paper text-left text-xs font-semibold uppercase tracking-wide text-mute">
             <tr>
@@ -489,7 +489,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
                     </td>
                     <td className="max-w-[16rem] px-4 py-3.5 text-mute">
                       {a.open ? (
-                        <span className="inline-block rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-ink">Open</span>
+                        <span className="inline-block rounded-full bg-mint/15 px-2.5 py-0.5 text-xs font-semibold text-mint">Open</span>
                       ) : (
                         <span className="line-clamp-2 text-xs">{a.whoToday}</span>
                       )}
@@ -520,7 +520,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
           <button
             type="button"
             onClick={() => setLimit((l) => l + 60)}
-            className="rounded-full border border-ink px-5 py-2.5 text-sm font-medium transition hover:bg-ink hover:text-white"
+            className="rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-mint hover:text-mint"
           >
             Show more ({sorted.length - limit} left)
           </button>
@@ -559,15 +559,15 @@ export default function Explorer() {
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <div className="max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal">The opportunity map</p>
-          <h2 className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <p className="font-mono text-xs uppercase tracking-[0.12em] text-mint">The opportunity map</p>
+          <h2 className="mt-3 font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
             Where the labor is, how dangerous it is, and what robots can do.
           </h2>
         </div>
         <div className="mt-14 grid gap-14 lg:grid-cols-2 lg:gap-16">
           <div>
             <h3 className="font-display text-xl font-semibold">Danger × robot-doability</h3>
-            <p className="mb-6 mt-1 text-sm text-mute">US labor spend a year in each cell. Darker means more spend.</p>
+            <p className="mb-6 mt-1 text-sm text-mute">US labor spend a year in each cell. Brighter means more spend.</p>
             <Matrix f={f} onPick={(d, x) => jump({ ...EMPTY, danger: [d], doable: [x] })} />
           </div>
           <div>
@@ -580,8 +580,8 @@ export default function Explorer() {
 
       <section id="explore" ref={tableRef} className="mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 sm:px-8">
         <div className="mb-8 max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal">All applications</p>
-          <h2 className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <p className="font-mono text-xs uppercase tracking-[0.12em] text-mint">All applications</p>
+          <h2 className="mt-3 font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
             Explore every job we mapped.
           </h2>
           <p className="mt-4 text-lg text-mute">

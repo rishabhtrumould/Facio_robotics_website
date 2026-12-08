@@ -61,11 +61,11 @@ export const DOABLE: Record<Doable, { label: string; short: string; desc: string
   N: { label: "Not yet doable", short: "No", desc: "Unstructured work" },
 };
 
-/** Validated ordinal ramp (light surface): Low -> Medium -> High. */
+/** Validated ordinal ramp (dark surface): Low -> Medium -> High. */
 export const DANGER_COLOR: Record<Danger, string> = {
   L: "#F59A6A",
   M: "#DE5A2C",
-  H: "#A3261A",
+  H: "#C2321F",
 };
 
 export const SECTORS = [...new Set(marketplace.apps.map((a) => a.sector))];
