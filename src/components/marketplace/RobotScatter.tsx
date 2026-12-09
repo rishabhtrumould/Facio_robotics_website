@@ -23,10 +23,13 @@ const X_TICKS = [30, 40, 50, 60, 70, 80];
 export default function RobotScatter({
   shown,
   price,
+  selected,
   onPick,
 }: {
   shown: Set<string>;
   price: number;
+  /** the dot picked on the chart, if any */
+  selected: string | null;
   onPick: (a: App) => void;
 }) {
   const [hover, setHover] = useState<App | null>(null);
@@ -38,6 +41,7 @@ export default function RobotScatter({
     [shown],
   );
   const py = price > 0 ? sy(price) : null;
+  const sel = selected ? APPS.find((a) => a.id === selected) ?? null : null;
 
   return (
     <div className="rounded-lg border border-line bg-canvas p-4 sm:p-6">
@@ -49,7 +53,22 @@ export default function RobotScatter({
             {SITE[s].label}
           </span>
         ))}
-        <span className="sm:ml-auto">Dot size = labor spend · faded = outside your filters · click to open</span>
+        {sel ? (
+          <span className="inline-flex items-center gap-2 sm:ml-auto">
+            <span className="text-ink">
+              Selected: <span className="font-semibold">{sel.name}</span>
+            </span>
+            <button
+              type="button"
+              className="rounded border border-line px-2 py-0.5 font-medium text-ink hover:border-mint hover:text-mint"
+            >
+              Clear selection
+            </button>
+            <span className="hidden lg:inline">or click anywhere outside the dots · Esc</span>
+          </span>
+        ) : (
+          <span className="sm:ml-auto">Dot size = labor spend · faded = outside your filters · click to open</span>
+        )}
       </div>
       <div className="relative">
         <svg
@@ -102,6 +121,7 @@ export default function RobotScatter({
                 fillOpacity={on ? 0.75 : 0.12}
                 stroke="#121212"
                 strokeWidth="2"
+                data-dot
                 className="cursor-pointer"
                 onMouseEnter={() => setHover(a)}
                 onMouseLeave={() => setHover(null)}
@@ -125,6 +145,17 @@ export default function RobotScatter({
             >
               Robot at {fmtPrice(price)}/mo pays off above this line
             </text>
+          )}
+          {sel && (
+            <circle
+              cx={sx(sel.repeatability)}
+              cy={sy(sel.maxRobotPrice)}
+              r={r(sel) + 4}
+              fill="none"
+              stroke="#3ecf8e"
+              strokeWidth="2.5"
+              pointerEvents="none"
+            />
           )}
           {hover && (
             <circle

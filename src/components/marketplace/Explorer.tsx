@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import RobotScatter from "./RobotScatter";
 import {
   type App,
@@ -564,7 +564,7 @@ function Table({
   return (
     <div>
       {/* filters */}
-      <div className="flex flex-col gap-4 rounded-lg border border-line bg-paper p-4 sm:p-5">
+      <div data-keep-pick className="flex flex-col gap-4 rounded-lg border border-line bg-paper p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row">
           <label className="relative flex-1">
             <span className="sr-only">Search applications</span>
@@ -691,7 +691,7 @@ function Table({
       </p>
 
       {/* table */}
-      <div className="mt-3 overflow-x-auto rounded-lg border border-line">
+      <div data-keep-pick className="mt-3 overflow-x-auto rounded-lg border border-line">
         <table className="w-full min-w-[980px] border-collapse text-sm">
           <thead className="bg-paper text-left text-xs font-semibold uppercase tracking-wide text-mute">
             <tr>
@@ -805,7 +805,45 @@ function Table({
 export default function Explorer() {
   const [f, setF] = useState<Filters>(EMPTY);
   const [open, setOpenId] = useState<string | null>(null);
+  // a dot picked on the scatter, and the filters to go back to when it is let go
+  const [picked, setPicked] = useState<{ id: string; prev: Filters } | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
+
+  // any filter change by hand ends the pick (and keeps the new filters)
+  const setFilters = (next: Filters) => {
+    setPicked(null);
+    setF(next);
+  };
+
+  const pick = (a: App) => {
+    setPicked({ id: a.id, prev: picked ? picked.prev : f });
+    setF({ ...EMPTY, q: a.name });
+    setOpenId(a.id);
+  };
+
+  // let go of the pick on a click anywhere except a dot, the filters or the table, or on Escape
+  useEffect(() => {
+    if (!picked) return;
+    const unpick = () => {
+      setF(picked.prev);
+      setOpenId(null);
+      setPicked(null);
+    };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (t?.closest("[data-dot], [data-keep-pick]")) return;
+      unpick();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") unpick();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [picked]);
 
   const rows = useMemo(() => {
     const q = f.q.trim().toLowerCase();
@@ -825,7 +863,7 @@ export default function Explorer() {
   const shown = useMemo(() => new Set(rows.map((a) => a.id)), [rows]);
 
   const jump = (next: Filters) => {
-    setF(next);
+    setFilters(next);
     requestAnimationFrame(() => tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
@@ -869,7 +907,7 @@ export default function Explorer() {
         </div>
         <Table
           f={f}
-          setF={setF}
+          setF={setFilters}
           rows={rows}
           open={open}
           setOpenId={setOpenId}
@@ -877,10 +915,8 @@ export default function Explorer() {
             <RobotScatter
               shown={shown}
               price={f.robotPrice}
-              onPick={(a) => {
-                setF({ ...EMPTY, q: a.name });
-                setOpenId(a.id);
-              }}
+              selected={picked?.id ?? null}
+              onPick={pick}
             />
           }
         />
