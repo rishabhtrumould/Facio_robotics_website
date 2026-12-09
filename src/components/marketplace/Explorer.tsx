@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";
+import RobotScatter from "./RobotScatter";
 import {
   type App,
   type Danger,
@@ -36,9 +37,15 @@ interface Filters {
   doable: Doable[];
   openOnly: boolean;
   site: SiteType[];
+  /** lowest robot suitability score to show */
+  minFit: number;
+  /** robot price a month; show only jobs whose max robot pay clears it (0 = any) */
+  robotPrice: number;
 }
 
-const EMPTY: Filters = { q: "", sector: "all", danger: [], doable: [], openOnly: false, site: [] };
+const EMPTY: Filters = { q: "", sector: "all", danger: [], doable: [], openOnly: false, site: [], minFit: 0, robotPrice: 0 };
+const PRICE_MAX = 15000;
+const PRICE_STEP = 500;
 
 /* ---------- small pieces ---------- */
 
@@ -523,9 +530,22 @@ const COLS: { key: SortKey; label: string; className?: string }[] = [
   { key: "maxRobotPrice", label: "Max robot pay/mo", className: "text-right" },
 ];
 
-function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows: App[] }) {
+function Table({
+  f,
+  setF,
+  rows,
+  open,
+  setOpenId,
+  chart,
+}: {
+  f: Filters;
+  setF: (f: Filters) => void;
+  rows: App[];
+  open: string | null;
+  setOpenId: (id: string | null) => void;
+  chart: ReactNode;
+}) {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "marketM", dir: -1 });
-  const [open, setOpenId] = useState<string | null>(null);
   const [limit, setLimit] = useState(40);
 
   const sorted = useMemo(() => {
@@ -601,7 +621,67 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
             </button>
           )}
         </div>
+        <div className="grid gap-5 border-t border-line pt-4 sm:grid-cols-2 sm:gap-8">
+          <label className="block">
+            <span className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-xs font-semibold uppercase tracking-wide text-mute">Robot suitability</span>
+              <span className="tabular">
+                {f.minFit > 0 ? (
+                  <>
+                    at least <span className="font-semibold text-mint">{f.minFit}</span> / 100
+                  </>
+                ) : (
+                  <span className="text-mute">Any score</span>
+                )}
+              </span>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={90}
+              step={5}
+              value={f.minFit}
+              onChange={(e) => setF({ ...f, minFit: Number(e.target.value) })}
+              className="mt-3 w-full accent-mint"
+              aria-label="Lowest robot suitability score"
+            />
+            <span className="mt-1 flex justify-between text-xs text-mute">
+              <span>0</span>
+              <span>90</span>
+            </span>
+          </label>
+          <label className="block">
+            <span className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-xs font-semibold uppercase tracking-wide text-mute">Robot price a month</span>
+              <span className="tabular">
+                {f.robotPrice > 0 ? (
+                  <>
+                    jobs that pay a <span className="font-semibold text-mint">{fmtPrice(f.robotPrice)}</span> robot
+                  </>
+                ) : (
+                  <span className="text-mute">Any price</span>
+                )}
+              </span>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={PRICE_MAX}
+              step={PRICE_STEP}
+              value={f.robotPrice}
+              onChange={(e) => setF({ ...f, robotPrice: Number(e.target.value) })}
+              className="mt-3 w-full accent-mint"
+              aria-label="Robot price a month, all in"
+            />
+            <span className="mt-1 flex justify-between text-xs text-mute">
+              <span>Any</span>
+              <span>{fmtPrice(PRICE_MAX)}</span>
+            </span>
+          </label>
+        </div>
       </div>
+
+      <div className="mt-6">{chart}</div>
 
       {/* summary of current view */}
       <p className="mt-5 text-sm text-mute" aria-live="polite">
@@ -724,6 +804,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
 
 export default function Explorer() {
   const [f, setF] = useState<Filters>(EMPTY);
+  const [open, setOpenId] = useState<string | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
 
   const rows = useMemo(() => {
@@ -735,9 +816,13 @@ export default function Explorer() {
         (!f.doable.length || f.doable.includes(a.doable)) &&
         (!f.openOnly || a.open) &&
         (!f.site.length || f.site.includes(a.siteType)) &&
+        a.fit >= f.minFit &&
+        (!f.robotPrice || a.maxRobotPrice >= f.robotPrice) &&
         (!q || [a.name, a.industry, a.sector, a.tasks, a.whoToday].some((s) => s.toLowerCase().includes(q))),
     );
   }, [f]);
+
+  const shown = useMemo(() => new Set(rows.map((a) => a.id)), [rows]);
 
   const jump = (next: Filters) => {
     setF(next);
@@ -776,12 +861,29 @@ export default function Explorer() {
             Explore every job we mapped.
           </h2>
           <p className="mt-4 text-lg text-mute">
-            Search, filter and sort all {APPS.length} applications. Each row now carries a robot suitability score
-            and the most a robot could charge a month there. Click a row for the full robot suitability breakdown,
-            the tasks, the risks, who is automating it today and how we sized it.
+            Search, filter and sort all {APPS.length} applications. Each row carries a robot suitability score and
+            the most a robot could charge a month there; set a robot price to see which jobs pay it. Click a row for
+            the full robot suitability breakdown, the tasks, the risks, who is automating it today and how we sized
+            it.
           </p>
         </div>
-        <Table f={f} setF={setF} rows={rows} />
+        <Table
+          f={f}
+          setF={setF}
+          rows={rows}
+          open={open}
+          setOpenId={setOpenId}
+          chart={
+            <RobotScatter
+              shown={shown}
+              price={f.robotPrice}
+              onPick={(a) => {
+                setF({ ...EMPTY, q: a.name });
+                setOpenId(a.id);
+              }}
+            />
+          }
+        />
       </section>
     </>
   );
