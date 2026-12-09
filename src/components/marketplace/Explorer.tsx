@@ -1,15 +1,19 @@
 "use client";
 
 import { Fragment, useMemo, useRef, useState } from "react";
+import FitSection, { SITE_COLOR } from "./FitSection";
 import {
   type App,
   type Danger,
   type Doable,
+  type SiteType,
   DANGER,
   DANGER_COLOR,
   DOABLE,
   SECTORS,
+  SITE,
   fmtMoney,
+  fmtPrice,
   fmtWorkers,
   marketplace,
   sum,
@@ -19,8 +23,9 @@ const APPS = marketplace.apps;
 const INDUSTRY = new Map(marketplace.industries.map((i) => [i.name, i]));
 const DANGERS: Danger[] = ["H", "M", "L"];
 const DOABLES: Doable[] = ["Y", "P", "N"];
+const SITES: SiteType[] = ["fixed", "semi", "moving"];
 
-type SortKey = "marketM" | "workersK" | "wageK" | "automatedShare" | "name";
+type SortKey = "marketM" | "workersK" | "loadedHourly" | "fit" | "maxRobotPrice" | "automatedShare" | "name";
 
 interface Filters {
   q: string;
@@ -28,9 +33,10 @@ interface Filters {
   danger: Danger[];
   doable: Doable[];
   openOnly: boolean;
+  site: SiteType[];
 }
 
-const EMPTY: Filters = { q: "", sector: "all", danger: [], doable: [], openOnly: false };
+const EMPTY: Filters = { q: "", sector: "all", danger: [], doable: [], openOnly: false, site: [] };
 
 /* ---------- small pieces ---------- */
 
@@ -74,6 +80,11 @@ function Chip({
       {children}
     </button>
   );
+}
+
+function FitBadge({ v }: { v: number }) {
+  const cls = v >= 70 ? "bg-mint text-black" : v >= 50 ? "bg-mint/20 text-mint" : "bg-line text-mute";
+  return <span className={`inline-block w-9 rounded py-0.5 text-center text-xs font-semibold tabular ${cls}`}>{v}</span>;
 }
 
 /* ---------- spotlight: high danger + doable today ---------- */
@@ -281,8 +292,38 @@ function SectorChart({ onPick, f }: { onPick: (s: string) => void; f: Filters })
 
 function Detail({ a }: { a: App }) {
   const ind = INDUSTRY.get(a.industry);
+  const fit = [
+    ["Robot fit score", `${a.fit} / 100`],
+    ["Max robot price", `${fmtPrice(a.maxRobotPrice)} a month`],
+    ["Labor one robot covers", `${fmtMoney(a.laborPerRobot / 1e6)} a year`],
+    ["Loaded labor cost", `$${a.loadedHourly.toFixed(2)}/hr ($${a.wageK}K wage × ${a.lf})`],
+    ["Robot busy time", `${Math.round(a.utilization * 100)}%${a.robotsPerSite > 1 ? ` · work for ${a.robotsPerSite.toFixed(a.robotsPerSite < 10 ? 1 : 0)} robots a site` : ""}`],
+    ["Work per site", `${a.ftePerSite < 1 ? a.ftePerSite.toFixed(2) : a.ftePerSite.toFixed(1)} workers on this task`],
+    ["Sites", `${a.sites.toLocaleString("en-US")}${a.sitesSourced ? "" : " (estimate)"}`],
+    ["Site", `${SITE[a.siteType].label} · ${a.siteHoursLabel.toLowerCase()}`],
+    ["Repeatability", `${a.repeatability} / 100`],
+  ];
   return (
-    <div className="grid gap-6 p-5 text-sm sm:grid-cols-2 lg:grid-cols-3 sm:p-6">
+    <div className="p-5 sm:p-6">
+    <div className="mb-6 rounded-md border border-line bg-canvas p-4">
+      <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-mute">Robot fit</h4>
+      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        {fit.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-3 border-b border-line/60 pb-1.5">
+            <dt className="text-mute">{k}</dt>
+            <dd className="text-right tabular">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-xs text-mute">
+        Repeatability from O*NET ratings for {a.socTitle} ({a.soc}):{" "}
+        {Object.entries(a.repeatParts)
+          .map(([k, v]) => `${k.toLowerCase()} ${v.toFixed(1)}/5`)
+          .join(" · ")}
+        . Sites: {a.sitesSource}.
+      </p>
+    </div>
+    <div className="grid gap-6 text-sm sm:grid-cols-2 lg:grid-cols-3">
       <div className="space-y-3">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-mute">The work</h4>
         <p>{a.tasks}</p>
@@ -337,18 +378,23 @@ function Detail({ a }: { a: App }) {
         </div>
       )}
     </div>
+    </div>
   );
 }
 
 const COLS: { key: SortKey; label: string; className?: string }[] = [
   { key: "workersK", label: "US workers", className: "text-right" },
-  { key: "wageK", label: "Avg wage", className: "text-right" },
   { key: "marketM", label: "Labor spend", className: "text-right" },
+  { key: "loadedHourly", label: "Cost/hr", className: "text-right" },
+  { key: "fit", label: "Fit", className: "text-right" },
+  { key: "maxRobotPrice", label: "Max robot $/mo", className: "text-right" },
 ];
 
-function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows: App[] }) {
+function Table({ f, setF, rows, focus }: { f: Filters; setF: (f: Filters) => void; rows: App[]; focus: string | null }) {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "marketM", dir: -1 });
-  const [open, setOpen] = useState<string | null>(null);
+  const [openState, setOpen] = useState<{ id: string | null; focus: string | null }>({ id: null, focus: null });
+  const open = openState.focus === focus ? openState.id : focus;
+  const setOpenId = (id: string | null) => setOpen({ id, focus });
   const [limit, setLimit] = useState(40);
 
   const sorted = useMemo(() => {
@@ -407,6 +453,13 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
               {DOABLE[x].short}
             </Chip>
           ))}
+          <span className="ml-3 mr-1 text-xs font-semibold uppercase tracking-wide text-mute">Site</span>
+          {SITES.map((x) => (
+            <Chip key={x} active={f.site.includes(x)} onClick={() => setF({ ...f, site: toggle(f.site, x) })}>
+              <span className="size-2 rounded-full" style={{ background: SITE_COLOR[x] }} aria-hidden />
+              {SITE[x].label.replace(" site", "")}
+            </Chip>
+          ))}
           <span className="ml-3" />
           <Chip active={f.openOnly} onClick={() => setF({ ...f, openOnly: !f.openOnly })}>
             No mobile robot yet
@@ -428,7 +481,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
 
       {/* table */}
       <div className="mt-3 overflow-x-auto rounded-lg border border-line">
-        <table className="w-full min-w-[760px] border-collapse text-sm">
+        <table className="w-full min-w-[980px] border-collapse text-sm">
           <thead className="bg-paper text-left text-xs font-semibold uppercase tracking-wide text-mute">
             <tr>
               <th className="w-12 px-4 py-3 font-semibold">#</th>
@@ -460,7 +513,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
               return (
                 <Fragment key={a.id}>
                   <tr
-                    onClick={() => setOpen(isOpen ? null : a.id)}
+                    onClick={() => setOpenId(isOpen ? null : a.id)}
                     className={`cursor-pointer border-t border-line align-top transition-colors hover:bg-paper ${isOpen ? "bg-paper" : ""}`}
                   >
                     <td className="px-4 py-3.5 text-mute tabular">{a.rank}</td>
@@ -470,7 +523,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
                         aria-expanded={isOpen}
                         onClick={(e) => {
                           e.stopPropagation();
-                          setOpen(isOpen ? null : a.id);
+                          setOpenId(isOpen ? null : a.id);
                         }}
                         className="text-left"
                       >
@@ -479,8 +532,12 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
                       </button>
                     </td>
                     <td className="px-4 py-3.5 text-right tabular">{fmtWorkers(a.workersK)}</td>
-                    <td className="px-4 py-3.5 text-right tabular">${a.wageK.toFixed(a.wageK < 100 ? 1 : 0).replace(/\.0$/, "")}K</td>
                     <td className="px-4 py-3.5 text-right font-semibold tabular">{fmtMoney(a.marketM)}</td>
+                    <td className="px-4 py-3.5 text-right tabular">${a.loadedHourly.toFixed(0)}</td>
+                    <td className="px-4 py-3.5 text-right">
+                      <FitBadge v={a.fit} />
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-semibold tabular">{fmtPrice(a.maxRobotPrice)}</td>
                     <td className="px-4 py-3.5">
                       <DangerPill d={a.danger} />
                     </td>
@@ -497,7 +554,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
                   </tr>
                   {isOpen && (
                     <tr className="bg-paper">
-                      <td colSpan={8} className="border-t border-line/60">
+                      <td colSpan={10} className="border-t border-line/60">
                         <Detail a={a} />
                       </td>
                     </tr>
@@ -507,7 +564,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
             })}
             {sorted.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-16 text-center text-mute">
+                <td colSpan={10} className="px-4 py-16 text-center text-mute">
                   No applications match these filters.
                 </td>
               </tr>
@@ -534,6 +591,7 @@ function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows
 
 export default function Explorer() {
   const [f, setF] = useState<Filters>(EMPTY);
+  const [focus, setFocus] = useState<string | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
 
   const rows = useMemo(() => {
@@ -544,6 +602,7 @@ export default function Explorer() {
         (!f.danger.length || f.danger.includes(a.danger)) &&
         (!f.doable.length || f.doable.includes(a.doable)) &&
         (!f.openOnly || a.open) &&
+        (!f.site.length || f.site.includes(a.siteType)) &&
         (!q || [a.name, a.industry, a.sector, a.tasks, a.whoToday].some((s) => s.toLowerCase().includes(q))),
     );
   }, [f]);
@@ -578,7 +637,14 @@ export default function Explorer() {
         </div>
       </section>
 
-      <section id="explore" ref={tableRef} className="mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 sm:px-8">
+      <FitSection
+        onPick={(a) => {
+          setFocus(a.id);
+          jump({ ...EMPTY, q: a.name });
+        }}
+      />
+
+      <section id="explore" ref={tableRef} className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20 sm:px-8 sm:py-24">
         <div className="mb-8 max-w-3xl">
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-mint">All applications</p>
           <h2 className="mt-3 font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
@@ -589,7 +655,7 @@ export default function Explorer() {
             automating it today and how we sized it.
           </p>
         </div>
-        <Table f={f} setF={setF} rows={rows} />
+        <Table f={f} setF={setF} rows={rows} focus={focus} />
       </section>
     </>
   );

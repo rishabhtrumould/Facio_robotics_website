@@ -25,6 +25,54 @@ export interface App {
   automatedBasis: string;
   sourced: boolean;
   basis: string;
+  lf: number;
+  loadedHourly: number;
+  soc: string;
+  socTitle: string;
+  repeatability: number;
+  repeatParts: Record<string, number>;
+  siteType: SiteType;
+  siteHours: number;
+  siteHoursLabel: string;
+  sites: number;
+  sitesSource: string;
+  sitesSourced: boolean;
+  ftePerSite: number;
+  robotsPerSite: number;
+  utilization: number;
+  laborPerRobot: number;
+  maxRobotPrice: number;
+  fit: number;
+}
+
+export type SiteType = "fixed" | "semi" | "moving";
+
+export interface Bundle {
+  industry: string;
+  sector: string;
+  tasks: number;
+  siteType: SiteType;
+  hoursLabel: string;
+  sites: number;
+  ftePerSite: number;
+  robotsPerSite: number;
+  utilization: number;
+  maxRobotPrice: number;
+  bestSingle: string;
+  bestSinglePrice: number;
+}
+
+export interface FitModel {
+  paidHoursPerFte: number;
+  robotAvailability: number;
+  robotSpeed: number;
+  coverage: Record<Doable, number>;
+  siteFactor: Record<SiteType, number>;
+  customerSavings: number;
+  priceFloor: number;
+  priceCap: number;
+  fitWeights: { economics: number; repeatability: number };
+  sources: string[];
 }
 
 export interface Industry {
@@ -47,7 +95,21 @@ export const marketplace = data as unknown as {
   };
   industries: Industry[];
   apps: App[];
+  bundles: Bundle[];
+  fitModel: FitModel;
 };
+
+export const SITE: Record<SiteType, { label: string; desc: string }> = {
+  fixed: { label: "Fixed site", desc: "Same building every day" },
+  semi: { label: "Semi-fixed", desc: "One large site or a few nearby sites" },
+  moving: { label: "Moving site", desc: "The workplace changes week to week" },
+};
+
+/** Monthly price: "$12K" / "$9.5K" / "$950" */
+export function fmtPrice(v: number): string {
+  if (v >= 1000) return "$" + (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "K";
+  return "$" + Math.round(v);
+}
 
 export const DANGER: Record<Danger, { label: string; short: string; desc: string }> = {
   H: { label: "High danger", short: "High", desc: "Can kill or maim" },

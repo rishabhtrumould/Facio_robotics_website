@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Explorer from "@/components/marketplace/Explorer";
-import { fmtMoney, marketplace, sum } from "@/lib/marketplace";
+import { fmtMoney, fmtPrice, marketplace, sum } from "@/lib/marketplace";
 
-const { apps, stats, focusMarkets, methodology } = marketplace;
+const { apps, stats, focusMarkets, methodology, fitModel } = marketplace;
 
 const doableYes = apps.filter((a) => a.doable === "Y");
 const openDangerDoable = apps.filter((a) => a.open && a.doable === "Y" && a.danger !== "L");
@@ -180,6 +180,49 @@ export default function MarketplacePage() {
             <p className="mt-8 text-xs text-mute">Last updated {new Date(marketplace.updated).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.</p>
           </div>
           <div className="space-y-6">
+            <div className="rounded-lg border border-line p-6">
+              <h3 className="font-display text-lg font-semibold">How robot fit is scored</h3>
+              <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm text-mute">
+                <li>
+                  <span className="text-ink">Labor cost per hour:</span> BLS mean wage × the BLS loaded-cost factor, over{" "}
+                  {fitModel.paidHoursPerFte.toLocaleString("en-US")} paid hours a year.
+                </li>
+                <li>
+                  <span className="text-ink">Work per site:</span> workers on the task × the share of the industry&rsquo;s
+                  employment in sites with 20+ staff, ÷ the number of those sites (Census County Business Patterns 2022).
+                  Farms, homes and public agencies, which the Census count leaves out, use stated estimates.
+                </li>
+                <li>
+                  <span className="text-ink">Robot hours at a site:</span> the hours the work exists (from one weekday shift
+                  to around the clock) × {Math.round(fitModel.robotAvailability * 100)}% availability ×{" "}
+                  {Math.round(fitModel.robotSpeed * 100)}% of a person&rsquo;s pace × a site factor (fixed{" "}
+                  {fitModel.siteFactor.fixed}, semi-fixed {fitModel.siteFactor.semi}, moving {fitModel.siteFactor.moving}{" "}
+                  for time lost moving and re-mapping).
+                </li>
+                <li>
+                  <span className="text-ink">Share a robot can take:</span> {Math.round(fitModel.coverage.Y * 100)}% of the
+                  task when robot-doable, {Math.round(fitModel.coverage.P * 100)}% when partly,{" "}
+                  {Math.round(fitModel.coverage.N * 100)}% when not.
+                </li>
+                <li>
+                  <span className="text-ink">Max robot price:</span> the labor one robot covers a year, less a{" "}
+                  {Math.round(fitModel.customerSavings * 100)}% saving kept by the customer, per month. It is the ceiling a
+                  robot can charge, not a price.
+                </li>
+                <li>
+                  <span className="text-ink">Repeatability:</span> O*NET ratings for the closest occupation: importance of
+                  repeating the same tasks, time spent on repetitive motions and pace set by equipment, against freedom to
+                  set one&rsquo;s own tasks.
+                </li>
+                <li>
+                  <span className="text-ink">Robot fit score:</span> {Math.round(fitModel.fitWeights.economics * 100)}%
+                  economics (max robot price on a log scale, {fmtPrice(fitModel.priceFloor)} = 0 to{" "}
+                  {fmtPrice(fitModel.priceCap)} = 100) and {Math.round(fitModel.fitWeights.repeatability * 100)}%
+                  repeatability.
+                </li>
+              </ol>
+              <p className="mt-4 text-xs text-mute">Sources: {fitModel.sources.join("; ")}.</p>
+            </div>
             <div className="rounded-lg border border-line p-6">
               <h3 className="font-display text-lg font-semibold">How we checked it</h3>
               <ul className="mt-4 space-y-3 text-sm text-mute">
