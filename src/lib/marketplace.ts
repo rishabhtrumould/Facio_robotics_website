@@ -99,6 +99,12 @@ export const marketplace = data as unknown as {
   fitModel: FitModel;
 };
 
+export const SITE_COLOR: Record<SiteType, string> = {
+  fixed: "#00a888",
+  semi: "#338ced",
+  moving: "#d28e05",
+};
+
 export const SITE: Record<SiteType, { label: string; desc: string }> = {
   fixed: { label: "Fixed site", desc: "Same building every day" },
   semi: { label: "Semi-fixed", desc: "One large site or a few nearby sites" },

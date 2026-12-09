@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useMemo, useRef, useState } from "react";
-import FitSection, { SITE_COLOR } from "./FitSection";
 import {
   type App,
   type Danger,
@@ -12,6 +11,7 @@ import {
   DOABLE,
   SECTORS,
   SITE,
+  SITE_COLOR,
   fmtMoney,
   fmtPrice,
   fmtWorkers,
@@ -21,11 +21,13 @@ import {
 
 const APPS = marketplace.apps;
 const INDUSTRY = new Map(marketplace.industries.map((i) => [i.name, i]));
+const BUNDLE = new Map(marketplace.bundles.map((b) => [b.industry, b]));
+const FIT = marketplace.fitModel;
 const DANGERS: Danger[] = ["H", "M", "L"];
 const DOABLES: Doable[] = ["Y", "P", "N"];
 const SITES: SiteType[] = ["fixed", "semi", "moving"];
 
-type SortKey = "marketM" | "workersK" | "loadedHourly" | "fit" | "maxRobotPrice" | "automatedShare" | "name";
+type SortKey = "marketM" | "workersK" | "wageK" | "fit" | "maxRobotPrice" | "automatedShare" | "name";
 
 interface Filters {
   q: string;
@@ -288,41 +290,172 @@ function SectorChart({ onPick, f }: { onPick: (s: string) => void; f: Filters })
   );
 }
 
-/* ---------- explorer table ---------- */
+/* ---------- robot suitability (row detail) ---------- */
 
-function Detail({ a }: { a: App }) {
-  const ind = INDUSTRY.get(a.industry);
-  const fit = [
-    ["Robot fit score", `${a.fit} / 100`],
-    ["Max robot price", `${fmtPrice(a.maxRobotPrice)} a month`],
-    ["Labor one robot covers", `${fmtMoney(a.laborPerRobot / 1e6)} a year`],
-    ["Loaded labor cost", `$${a.loadedHourly.toFixed(2)}/hr ($${a.wageK}K wage × ${a.lf})`],
-    ["Robot busy time", `${Math.round(a.utilization * 100)}%${a.robotsPerSite > 1 ? ` · work for ${a.robotsPerSite.toFixed(a.robotsPerSite < 10 ? 1 : 0)} robots a site` : ""}`],
-    ["Work per site", `${a.ftePerSite < 1 ? a.ftePerSite.toFixed(2) : a.ftePerSite.toFixed(1)} workers on this task`],
-    ["Sites", `${a.sites.toLocaleString("en-US")}${a.sitesSourced ? "" : " (estimate)"}`],
-    ["Site", `${SITE[a.siteType].label} · ${a.siteHoursLabel.toLowerCase()}`],
-    ["Repeatability", `${a.repeatability} / 100`],
-  ];
+const PRICE_POINTS = [4000, 6000, 8000];
+
+function econPart(price: number) {
+  const lo = Math.log(FIT.priceFloor);
+  const hi = Math.log(FIT.priceCap);
+  return Math.max(0, Math.min(1, (Math.log(Math.max(price, 1)) - lo) / (hi - lo)));
+}
+
+function verdict(fit: number) {
+  if (fit >= 70) return { t: "Strong fit", c: "text-mint" };
+  if (fit >= 50) return { t: "Workable fit", c: "text-ink" };
+  if (fit >= 35) return { t: "Weak fit", c: "text-mute" };
+  return { t: "Poor fit", c: "text-mute" };
+}
+
+function Meter({ v, color = "#3ecf8e" }: { v: number; color?: string }) {
   return (
-    <div className="p-5 sm:p-6">
-    <div className="mb-6 rounded-md border border-line bg-canvas p-4">
-      <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-mute">Robot fit</h4>
-      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
-        {fit.map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-3 border-b border-line/60 pb-1.5">
-            <dt className="text-mute">{k}</dt>
-            <dd className="text-right tabular">{v}</dd>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-line">
+      <div className="h-full rounded-full" style={{ width: `${Math.max(2, Math.min(100, v))}%`, background: color }} />
+    </div>
+  );
+}
+
+function Stat({ k, v, sub }: { k: string; v: string; sub?: string }) {
+  return (
+    <div className="border-b border-line/60 pb-2">
+      <dt className="text-xs text-mute">{k}</dt>
+      <dd className="mt-0.5 tabular text-ink">{v}</dd>
+      {sub && <dd className="text-xs text-mute">{sub}</dd>}
+    </div>
+  );
+}
+
+function Suitability({ a }: { a: App }) {
+  const econ = Math.round(econPart(a.maxRobotPrice) * 100);
+  const v = verdict(a.fit);
+  const b = BUNDLE.get(a.industry);
+  const ew = FIT.fitWeights.economics;
+  const rw = FIT.fitWeights.repeatability;
+  const robots = a.robotsPerSite;
+  const fte = a.ftePerSite < 1 ? a.ftePerSite.toFixed(2) : a.ftePerSite.toFixed(1);
+  const hrs = Math.round(a.utilization * 100);
+
+  return (
+    <div className="mb-6 rounded-md border border-line bg-canvas p-4 sm:p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-mute">Robot suitability</h4>
+        <span className="text-xs text-mute">How likely one robot pays for itself on this job</span>
+      </div>
+
+      <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        {/* score */}
+        <div>
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-4xl font-medium tabular">{a.fit}</span>
+            <span className="text-mute">/ 100</span>
+            <span className={`ml-2 text-sm font-semibold ${v.c}`}>{v.t}</span>
           </div>
-        ))}
+          <div className="mt-4 space-y-3 text-sm">
+            <div>
+              <div className="mb-1 flex justify-between">
+                <span className="text-mute">Economics ({Math.round(ew * 100)}%)</span>
+                <span className="tabular">{econ}</span>
+              </div>
+              <Meter v={econ} />
+            </div>
+            <div>
+              <div className="mb-1 flex justify-between">
+                <span className="text-mute">Repeatability ({Math.round(rw * 100)}%)</span>
+                <span className="tabular">{a.repeatability}</span>
+              </div>
+              <Meter v={a.repeatability} color="#338ced" />
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-mute">
+            Economics scores the max robot pay on a log scale, {fmtPrice(FIT.priceFloor)} = 0 to{" "}
+            {fmtPrice(FIT.priceCap)} = 100.
+          </p>
+        </div>
+
+        {/* pay */}
+        <div>
+          <div className="text-xs text-mute">Max a robot could charge</div>
+          <div className="mt-1 font-display text-4xl font-medium tabular">
+            {fmtPrice(a.maxRobotPrice)}
+            <span className="text-base text-mute"> /month</span>
+          </div>
+          <p className="mt-1 text-xs text-mute">
+            All in, while the customer still keeps {Math.round(FIT.customerSavings * 100)}% of the labor it replaces.
+          </p>
+          <ul className="mt-4 space-y-1.5 text-sm">
+            {PRICE_POINTS.map((p) => {
+              const ok = a.maxRobotPrice >= p;
+              return (
+                <li key={p} className="flex items-center justify-between">
+                  <span className="text-mute">Robot at {fmtPrice(p)}/mo</span>
+                  <span className={ok ? "font-semibold text-mint" : "text-mute"}>{ok ? "Pays off" : "Does not pay"}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        {/* utilization */}
+        <div>
+          <div className="text-xs text-mute">How busy one robot stays</div>
+          <div className="mt-1 font-display text-4xl font-medium tabular">
+            {hrs}
+            <span className="text-base text-mute">%</span>
+          </div>
+          <div className="mt-2">
+            <Meter v={hrs} color="#d28e05" />
+          </div>
+          <p className="mt-2 text-xs text-mute">
+            {robots >= 1
+              ? `Enough of this work at a typical site for ${robots.toFixed(robots < 10 ? 1 : 0)} robots.`
+              : `This task alone fills ${hrs}% of one robot's hours at a typical site.`}{" "}
+            {SITE[a.siteType].label}: {SITE[a.siteType].desc.toLowerCase()}.
+          </p>
+        </div>
+      </div>
+
+      <dl className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <Stat k="Loaded labor cost" v={`$${a.loadedHourly.toFixed(2)}/hr`} sub={`$${a.wageK}K wage × ${a.lf} for benefits and overhead`} />
+        <Stat k="Labor one robot covers" v={`${fmtMoney(a.laborPerRobot / 1e6)} a year`} />
+        <Stat k="Work hours" v={a.siteHoursLabel} sub={`${SITE[a.siteType].label}, ${Math.round(FIT.siteFactor[a.siteType] * 100)}% of robot hours usable`} />
+        <Stat k="Work per site" v={`${fte} workers on this task`} />
+        <Stat k="Sites in the US" v={`${a.sites.toLocaleString("en-US")}${a.sitesSourced ? "" : " (estimate)"}`} />
+        <Stat k="Share a robot can take" v={`${Math.round(FIT.coverage[a.doable] * 100)}% of the task`} sub={DOABLE[a.doable].label} />
+        <Stat k="Closest occupation" v={a.socTitle} sub={`O*NET ${a.soc}`} />
+        <Stat k="Repeatability" v={`${a.repeatability} / 100`} />
       </dl>
-      <p className="mt-3 text-xs text-mute">
-        Repeatability from O*NET ratings for {a.socTitle} ({a.soc}):{" "}
+
+      {b && b.tasks > 1 && (
+        <div className="mt-5 rounded-md border border-line/80 bg-paper p-3 text-sm">
+          <span className="font-semibold">One robot, every task at the site.</span>{" "}
+          <span className="text-mute">
+            If one robot does all {b.tasks} robot-doable tasks in {a.industry.toLowerCase()} at the same site, it could
+            charge up to <span className="font-semibold text-ink">{fmtPrice(b.maxRobotPrice)}/month</span>
+            {b.maxRobotPrice > a.maxRobotPrice
+              ? `, against ${fmtPrice(a.maxRobotPrice)} for this task alone.`
+              : `, the same as this task alone: this task already keeps the robot busy.`}
+          </span>
+        </div>
+      )}
+
+      <p className="mt-4 text-xs text-mute">
+        Repeatability from O*NET ratings for {a.socTitle}:{" "}
         {Object.entries(a.repeatParts)
-          .map(([k, v]) => `${k.toLowerCase()} ${v.toFixed(1)}/5`)
+          .map(([k, val]) => `${k.toLowerCase()} ${val.toFixed(1)}/5`)
           .join(" · ")}
         . Sites: {a.sitesSource}.
       </p>
     </div>
+  );
+}
+
+/* ---------- explorer table ---------- */
+
+function Detail({ a }: { a: App }) {
+  const ind = INDUSTRY.get(a.industry);
+  return (
+    <div className="p-5 sm:p-6">
+    <Suitability a={a} />
     <div className="grid gap-6 text-sm sm:grid-cols-2 lg:grid-cols-3">
       <div className="space-y-3">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-mute">The work</h4>
@@ -384,17 +517,15 @@ function Detail({ a }: { a: App }) {
 
 const COLS: { key: SortKey; label: string; className?: string }[] = [
   { key: "workersK", label: "US workers", className: "text-right" },
+  { key: "wageK", label: "Avg wage", className: "text-right" },
   { key: "marketM", label: "Labor spend", className: "text-right" },
-  { key: "loadedHourly", label: "Cost/hr", className: "text-right" },
-  { key: "fit", label: "Fit", className: "text-right" },
-  { key: "maxRobotPrice", label: "Max robot $/mo", className: "text-right" },
+  { key: "fit", label: "Robot suitability", className: "text-right" },
+  { key: "maxRobotPrice", label: "Max robot pay/mo", className: "text-right" },
 ];
 
-function Table({ f, setF, rows, focus }: { f: Filters; setF: (f: Filters) => void; rows: App[]; focus: string | null }) {
+function Table({ f, setF, rows }: { f: Filters; setF: (f: Filters) => void; rows: App[] }) {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "marketM", dir: -1 });
-  const [openState, setOpen] = useState<{ id: string | null; focus: string | null }>({ id: null, focus: null });
-  const open = openState.focus === focus ? openState.id : focus;
-  const setOpenId = (id: string | null) => setOpen({ id, focus });
+  const [open, setOpenId] = useState<string | null>(null);
   const [limit, setLimit] = useState(40);
 
   const sorted = useMemo(() => {
@@ -532,8 +663,8 @@ function Table({ f, setF, rows, focus }: { f: Filters; setF: (f: Filters) => voi
                       </button>
                     </td>
                     <td className="px-4 py-3.5 text-right tabular">{fmtWorkers(a.workersK)}</td>
+                    <td className="px-4 py-3.5 text-right tabular">${a.wageK.toFixed(a.wageK < 100 ? 1 : 0).replace(/\.0$/, "")}K</td>
                     <td className="px-4 py-3.5 text-right font-semibold tabular">{fmtMoney(a.marketM)}</td>
-                    <td className="px-4 py-3.5 text-right tabular">${a.loadedHourly.toFixed(0)}</td>
                     <td className="px-4 py-3.5 text-right">
                       <FitBadge v={a.fit} />
                     </td>
@@ -555,7 +686,9 @@ function Table({ f, setF, rows, focus }: { f: Filters; setF: (f: Filters) => voi
                   {isOpen && (
                     <tr className="bg-paper">
                       <td colSpan={10} className="border-t border-line/60">
-                        <Detail a={a} />
+                        <div className="sticky left-0 max-w-[calc(100vw-42px)] sm:max-w-[calc(100vw-66px)] xl:max-w-none">
+                          <Detail a={a} />
+                        </div>
                       </td>
                     </tr>
                   )}
@@ -591,7 +724,6 @@ function Table({ f, setF, rows, focus }: { f: Filters; setF: (f: Filters) => voi
 
 export default function Explorer() {
   const [f, setF] = useState<Filters>(EMPTY);
-  const [focus, setFocus] = useState<string | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
 
   const rows = useMemo(() => {
@@ -637,13 +769,6 @@ export default function Explorer() {
         </div>
       </section>
 
-      <FitSection
-        onPick={(a) => {
-          setFocus(a.id);
-          jump({ ...EMPTY, q: a.name });
-        }}
-      />
-
       <section id="explore" ref={tableRef} className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20 sm:px-8 sm:py-24">
         <div className="mb-8 max-w-3xl">
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-mint">All applications</p>
@@ -651,11 +776,12 @@ export default function Explorer() {
             Explore every job we mapped.
           </h2>
           <p className="mt-4 text-lg text-mute">
-            Search, filter and sort all {APPS.length} applications. Click a row for the tasks, the risks, who is
-            automating it today and how we sized it.
+            Search, filter and sort all {APPS.length} applications. Each row now carries a robot suitability score
+            and the most a robot could charge a month there. Click a row for the full robot suitability breakdown,
+            the tasks, the risks, who is automating it today and how we sized it.
           </p>
         </div>
-        <Table f={f} setF={setF} rows={rows} focus={focus} />
+        <Table f={f} setF={setF} rows={rows} />
       </section>
     </>
   );

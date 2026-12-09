@@ -205,7 +205,7 @@ export default function MarketplacePage() {
                   {Math.round(fitModel.coverage.N * 100)}% when not.
                 </li>
                 <li>
-                  <span className="text-ink">Max robot price:</span> the labor one robot covers a year, less a{" "}
+                  <span className="text-ink">Max robot pay:</span> the labor one robot covers a year, less a{" "}
                   {Math.round(fitModel.customerSavings * 100)}% saving kept by the customer, per month. It is the ceiling a
                   robot can charge, not a price.
                 </li>
@@ -215,7 +215,7 @@ export default function MarketplacePage() {
                   set one&rsquo;s own tasks.
                 </li>
                 <li>
-                  <span className="text-ink">Robot fit score:</span> {Math.round(fitModel.fitWeights.economics * 100)}%
+                  <span className="text-ink">Robot suitability score:</span> {Math.round(fitModel.fitWeights.economics * 100)}%
                   economics (max robot price on a log scale, {fmtPrice(fitModel.priceFloor)} = 0 to{" "}
                   {fmtPrice(fitModel.priceCap)} = 100) and {Math.round(fitModel.fitWeights.repeatability * 100)}%
                   repeatability.
