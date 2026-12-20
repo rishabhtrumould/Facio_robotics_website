@@ -43,6 +43,8 @@ export interface App {
   laborPerRobot: number;
   maxRobotPrice: number;
   fit: number;
+  /** extra words the search should match, not shown on the page */
+  keywords?: string;
 }
 
 export type SiteType = "fixed" | "semi" | "moving";
