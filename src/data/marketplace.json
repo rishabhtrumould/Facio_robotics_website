@@ -1,7 +1,7 @@
 {
  "updated": "2026-12-20",
  "stats": {
-  "totalMarket": "$963B",
+  "totalMarket": "$962B",
   "totalWorkers": "15.9M",
   "appCount": 233,
   "industryCount": 59,
@@ -11,7 +11,7 @@
   "mdMarket": "$246B",
   "doableMarket": "$438B",
   "notDoableMarket": "$92B",
-  "openMarket": "$395B",
+  "openMarket": "$394B",
   "occMarket": "$25B",
   "occShare": "2.5%",
   "vehicleMarket": "$53B",
@@ -604,10 +604,10 @@
     "kind": "Recalled"
    },
    {
-    "category": "Headcount",
-    "item": "Building abatement (asbestos and lead)",
-    "assumption": "~22K workers: the remainder of 51,710 hazardous materials removal workers after chemical drum handling (15K), decommissioning (5K), CBRN sampling (5K) and radwaste drums (3K). Rows on this occupation total 50K.",
-    "kind": "Share estimated, total sourced"
+    "category": "Task share",
+    "item": "Abatement removal and bag-out (asbestos and lead)",
+    "assumption": "~7K worker-equivalents: about a third of the hours of ~22K building abatement workers (51,710 hazardous materials removal workers less the drum, nuclear and CBRN rows). The rest of the crew time is containment and negative-air setup, cleanup and decontamination. The one-third share is a Facio estimate.",
+    "kind": "Estimate"
    }
   ]
  },
@@ -7964,55 +7964,8 @@
    "fit": 72
   },
   {
-   "id": "waste-recycling-and-hazardous-handling-building-abatement",
-   "rank": 131,
-   "name": "Building abatement (asbestos and lead)",
-   "tasks": "Wet-strip floor tile and mastic, bag the waste, HEPA-vacuum, haul bags to loadout",
-   "industry": "Waste, recycling and hazardous handling",
-   "sector": "Infrastructure, energy and field",
-   "workersK": 22,
-   "wageK": 50,
-   "marketM": 1573.0,
-   "danger": "H",
-   "dangerWhy": "Asbestos fibres and lead dust: can kill, decades later",
-   "doable": "P",
-   "doableWhy": "Floor tile and bag hauling repeat; containment, overhead and pipe work do not",
-   "whoToday": "Manual, with ride-on scrapers and remote-controlled demolition machines",
-   "open": true,
-   "valueBeyondLabor": "",
-   "automatedShare": 0,
-   "automatedM": 0,
-   "automatedBasis": "",
-   "sourced": false,
-   "basis": "Estimate: ~22K of the 51,710 hazardous materials removal workers (BLS OEWS May 2025), the remainder after the drum, nuclear and CBRN rows that draw on the same occupation. Wage set near the occupation median ($49,450), below its mean.",
-   "lf": 1.43,
-   "loadedHourly": 34.38,
-   "soc": "47-4041.00",
-   "socTitle": "Hazardous Materials Removal Workers",
-   "repeatability": 43,
-   "repeatParts": {
-    "Importance of repeating same tasks": 3.68,
-    "Time spent making repetitive motions": 3.31,
-    "Pace set by the speed of equipment": 1.95,
-    "Freedom to set own tasks and priorities": 4.08
-   },
-   "siteType": "moving",
-   "siteHours": 2080,
-   "siteHoursLabel": "One shift, weekdays",
-   "sites": 5302,
-   "sitesSource": "Census County Business Patterns 2022, NAICS 562: establishments with 20+ employees",
-   "sitesSourced": true,
-   "ftePerSite": 3.112,
-   "robotsPerSite": 4.88,
-   "utilization": 1.0,
-   "laborPerRobot": 22791,
-   "maxRobotPrice": 1329,
-   "fit": 34,
-   "keywords": "asbestos lead paint abatement remediation hazmat demolition renovation strip-out"
-  },
-  {
    "id": "furniture-wood-and-building-products-panel-feeding-and-offloading",
-   "rank": 132,
+   "rank": 131,
    "name": "Panel feeding and offloading",
    "tasks": "Feed routers and saws, stack parts",
    "industry": "Furniture, wood and building products",
@@ -8058,7 +8011,7 @@
   },
   {
    "id": "hospitals-linen-handling",
-   "rank": 133,
+   "rank": 132,
    "name": "Linen handling",
    "tasks": "Collect soiled, deliver clean linen",
    "industry": "Hospitals",
@@ -8104,7 +8057,7 @@
   },
   {
    "id": "specialty-crop-harvesting-greenhouse-vegetables",
-   "rank": 134,
+   "rank": 133,
    "name": "Greenhouse vegetables",
    "tasks": "Pick tomatoes, peppers, cucumbers",
    "industry": "Specialty crop harvesting",
@@ -8150,7 +8103,7 @@
   },
   {
    "id": "greenhouses-nurseries-and-vertical-farms-transplanting",
-   "rank": 135,
+   "rank": 134,
    "name": "Transplanting",
    "tasks": "Move seedlings from trays to pots",
    "industry": "Greenhouses, nurseries and vertical farms",
@@ -8196,7 +8149,7 @@
   },
   {
    "id": "glass-ceramics-and-building-materials-inspection-sorting-and-packing",
-   "rank": 136,
+   "rank": 135,
    "name": "Inspection, sorting and packing",
    "tasks": "Grade by camera, sort and pack tiles and bottles",
    "industry": "Glass, ceramics and building materials",
@@ -8242,7 +8195,7 @@
   },
   {
    "id": "rail-transit-and-fleet-maintenance-interior-cleaning",
-   "rank": 137,
+   "rank": 136,
    "name": "Interior cleaning",
    "tasks": "Collect trash, wipe seats and rails",
    "industry": "Rail, transit and fleet maintenance",
@@ -8288,7 +8241,7 @@
   },
   {
    "id": "oil-gas-and-petrochemical-tool-and-spares-delivery",
-   "rank": 138,
+   "rank": 137,
    "name": "Tool and spares delivery",
    "tasks": "Bring parts to work sites",
    "industry": "Oil, gas and petrochemical",
@@ -8334,7 +8287,7 @@
   },
   {
    "id": "aerospace-and-defense-manufacturing-visual-and-ndt-inspection",
-   "rank": 139,
+   "rank": 138,
    "name": "Visual and NDT inspection",
    "tasks": "Close-up camera inspection, scan for dents, cracks, missing fasteners",
    "industry": "Aerospace and defense manufacturing",
@@ -8380,7 +8333,7 @@
   },
   {
    "id": "data-centers-inspection-rounds",
-   "rank": 140,
+   "rank": 139,
    "name": "Inspection rounds",
    "tasks": "Thermal scans, LED status, leaks, door and cage checks",
    "industry": "Data centers",
@@ -8426,7 +8379,7 @@
   },
   {
    "id": "electronics-assembly-smt-reel-replenishment",
-   "rank": 141,
+   "rank": 140,
    "name": "SMT reel replenishment",
    "tasks": "Bring reels, swap feeders on pick-and-place lines",
    "industry": "Electronics assembly",
@@ -8472,7 +8425,7 @@
   },
   {
    "id": "hotels-and-hospitality-luggage-handling",
-   "rank": 142,
+   "rank": 141,
    "name": "Luggage handling",
    "tasks": "Carry and store guest bags",
    "industry": "Hotels and hospitality",
@@ -8518,7 +8471,7 @@
   },
   {
    "id": "paper-packaging-and-printing-roll-and-plate-changes",
-   "rank": 143,
+   "rank": 142,
    "name": "Roll and plate changes",
    "tasks": "Swap paper rolls and printing plates",
    "industry": "Paper, packaging and printing",
@@ -8564,7 +8517,7 @@
   },
   {
    "id": "energy-and-utilities-switchgear-racking",
-   "rank": 144,
+   "rank": 143,
    "name": "Switchgear racking",
    "tasks": "Rack breakers away from arc flash",
    "industry": "Energy and utilities",
@@ -8610,7 +8563,7 @@
   },
   {
    "id": "commercial-kitchens-and-catering-cart-loading",
-   "rank": 145,
+   "rank": 144,
    "name": "Cart loading",
    "tasks": "Load meals onto carts and trolleys",
    "industry": "Commercial kitchens and catering",
@@ -8656,7 +8609,7 @@
   },
   {
    "id": "infrastructure-solar-and-heavy-civil-rebar-tying",
-   "rank": 146,
+   "rank": 145,
    "name": "Rebar tying",
    "tasks": "Carry, place and tie rebar",
    "industry": "Infrastructure, solar and heavy civil",
@@ -8702,7 +8655,7 @@
   },
   {
    "id": "chemicals-coatings-and-materials-drum-and-ibc-handling",
-   "rank": 147,
+   "rank": 146,
    "name": "Drum and IBC handling",
    "tasks": "Move, open, sample, label; check for leaks",
    "industry": "Chemicals, coatings and materials",
@@ -8748,7 +8701,7 @@
   },
   {
    "id": "specialty-crop-harvesting-crop-scouting",
-   "rank": 148,
+   "rank": 147,
    "name": "Crop scouting",
    "tasks": "Count fruit, spot disease and pests",
    "industry": "Specialty crop harvesting",
@@ -8794,7 +8747,7 @@
   },
   {
    "id": "interior-construction-facade-brackets-and-curtain-wall-prep",
-   "rank": 149,
+   "rank": 148,
    "name": "Facade brackets and curtain wall prep",
    "tasks": "Drill and fasten slab-edge brackets",
    "industry": "Interior construction",
@@ -8840,7 +8793,7 @@
   },
   {
    "id": "energy-and-utilities-valve-operation",
-   "rank": 150,
+   "rank": 149,
    "name": "Valve operation",
    "tasks": "Turn manual valves on schedule or alarm",
    "industry": "Energy and utilities",
@@ -8886,7 +8839,7 @@
   },
   {
    "id": "chemicals-coatings-and-materials-can-and-pail-filling-lines",
-   "rank": 151,
+   "rank": 150,
    "name": "Can and pail filling lines",
    "tasks": "Lid, label, pack filled containers",
    "industry": "Chemicals, coatings and materials",
@@ -8932,7 +8885,7 @@
   },
   {
    "id": "airports-and-aviation-ground-handling-cabin-cleaning-between-turns",
-   "rank": 152,
+   "rank": 151,
    "name": "Cabin cleaning between turns",
    "tasks": "Collect trash, wipe surfaces, reset seat pockets, check for left items",
    "industry": "Airports and aviation ground handling",
@@ -8978,7 +8931,7 @@
   },
   {
    "id": "venues-stadiums-and-events-concession-restocking",
-   "rank": 153,
+   "rank": 152,
    "name": "Concession restocking",
    "tasks": "Move stock to stands",
    "industry": "Venues, stadiums and events",
@@ -9024,7 +8977,7 @@
   },
   {
    "id": "cold-chain-and-freezers-mixed-pallet-build-in-the-cold",
-   "rank": 154,
+   "rank": 153,
    "name": "Mixed pallet build in the cold",
    "tasks": "Build pallets at -20°F",
    "industry": "Cold chain and freezers",
@@ -9070,7 +9023,7 @@
   },
   {
    "id": "waste-recycling-and-hazardous-handling-chemical-drum-handling",
-   "rank": 155,
+   "rank": 154,
    "name": "Chemical drum handling",
    "tasks": "Move, open, sample, stage drums",
    "industry": "Waste, recycling and hazardous handling",
@@ -9116,7 +9069,7 @@
   },
   {
    "id": "food-beverage-and-cpg-roll-and-label-changes",
-   "rank": 156,
+   "rank": 155,
    "name": "Roll and label changes",
    "tasks": "Swap film and label rolls",
    "industry": "Food, beverage and CPG",
@@ -9162,7 +9115,7 @@
   },
   {
    "id": "education-libraries-and-museums-teaching-lab-prep",
-   "rank": 157,
+   "rank": 156,
    "name": "Teaching lab prep",
    "tasks": "Set up and clear lab stations",
    "industry": "Education, libraries and museums",
@@ -9208,7 +9161,7 @@
   },
   {
    "id": "infrastructure-solar-and-heavy-civil-pile-and-post-work",
-   "rank": 158,
+   "rank": 157,
    "name": "Pile and post work",
    "tasks": "Drive and align posts",
    "industry": "Infrastructure, solar and heavy civil",
@@ -9254,7 +9207,7 @@
   },
   {
    "id": "machine-shops-and-metal-parts-tool-crib-and-chip-runs",
-   "rank": 159,
+   "rank": 158,
    "name": "Tool crib and chip runs",
    "tasks": "Deliver tools and inserts, return worn tools, empty chip bins, check tool wear",
    "industry": "Machine shops and metal parts",
@@ -9300,7 +9253,7 @@
   },
   {
    "id": "furniture-wood-and-building-products-lumber-stacking-and-grading",
-   "rank": 160,
+   "rank": 159,
    "name": "Lumber stacking and grading",
    "tasks": "Stack, sticker, sort and grade boards by camera",
    "industry": "Furniture, wood and building products",
@@ -9346,7 +9299,7 @@
   },
   {
    "id": "cash-and-secure-logistics-cash-cassette-handling",
-   "rank": 161,
+   "rank": 160,
    "name": "Cash cassette handling",
    "tasks": "Swap and count cassettes in vaults",
    "industry": "Cash and secure logistics",
@@ -9392,7 +9345,7 @@
   },
   {
    "id": "waste-recycling-and-hazardous-handling-battery-and-e-waste-disassembly",
-   "rank": 162,
+   "rank": 161,
    "name": "Battery and e-waste disassembly",
    "tasks": "Remove fasteners, sort modules",
    "industry": "Waste, recycling and hazardous handling",
@@ -9438,7 +9391,7 @@
   },
   {
    "id": "trucking-yards-and-fleets-trailer-seals-and-pre-trip-checks",
-   "rank": 163,
+   "rank": 162,
    "name": "Trailer seals and pre-trip checks",
    "tasks": "Check seals, doors, lights, tires",
    "industry": "Trucking yards and fleets",
@@ -9484,7 +9437,7 @@
   },
   {
    "id": "chemicals-coatings-and-materials-bag-and-drum-dumping",
-   "rank": 164,
+   "rank": 163,
    "name": "Bag and drum dumping",
    "tasks": "Open sacks and drums, charge mixers",
    "industry": "Chemicals, coatings and materials",
@@ -9530,7 +9483,7 @@
   },
   {
    "id": "data-centers-rack-builds-and-decommissioning",
-   "rank": 165,
+   "rank": 164,
    "name": "Rack builds and decommissioning",
    "tasks": "Install and pull servers, extract parts",
    "industry": "Data centers",
@@ -9576,7 +9529,7 @@
   },
   {
    "id": "airports-and-aviation-ground-handling-catering-cart-swaps",
-   "rank": 166,
+   "rank": 165,
    "name": "Catering cart swaps",
    "tasks": "Swap galley carts and supplies",
    "industry": "Airports and aviation ground handling",
@@ -9622,7 +9575,7 @@
   },
   {
    "id": "semiconductor-and-cleanroom-foup-and-cassette-transport",
-   "rank": 167,
+   "rank": 166,
    "name": "FOUP and cassette transport",
    "tasks": "Move wafer pods tool to tool, place on load ports",
    "industry": "Semiconductor and cleanroom",
@@ -9668,7 +9621,7 @@
   },
   {
    "id": "pharma-and-medical-device-manufacturing-cleanroom-material-transfer",
-   "rank": 168,
+   "rank": 167,
    "name": "Cleanroom material transfer",
    "tasks": "Move components through pass-throughs, stage kits",
    "industry": "Pharma and medical device manufacturing",
@@ -9714,7 +9667,7 @@
   },
   {
    "id": "dairy-livestock-and-poultry-egg-collection-and-handling",
-   "rank": 169,
+   "rank": 168,
    "name": "Egg collection and handling",
    "tasks": "Collect floor eggs, stack trays",
    "industry": "Dairy, livestock and poultry",
@@ -9760,7 +9713,7 @@
   },
   {
    "id": "ports-and-maritime-container-lashing-and-unlashing",
-   "rank": 170,
+   "rank": 169,
    "name": "Container lashing and unlashing",
    "tasks": "Insert and remove twistlocks and cones",
    "industry": "Ports and maritime",
@@ -9806,7 +9759,7 @@
   },
   {
    "id": "interior-construction-layout-marking",
-   "rank": 171,
+   "rank": 170,
    "name": "Layout marking",
    "tasks": "Print plans onto slabs",
    "industry": "Interior construction",
@@ -9852,7 +9805,7 @@
   },
   {
    "id": "firefighting-and-disaster-response-debris-search-and-removal",
-   "rank": 172,
+   "rank": 171,
    "name": "Debris search and removal",
    "tasks": "Move debris, reach victims, assess structure",
    "industry": "Firefighting and disaster response",
@@ -9898,7 +9851,7 @@
   },
   {
    "id": "plastics-rubber-and-molding-insert-loading",
-   "rank": 173,
+   "rank": 172,
    "name": "Insert loading",
    "tasks": "Place inserts or labels into molds between shots",
    "industry": "Plastics, rubber and molding",
@@ -9944,7 +9897,7 @@
   },
   {
    "id": "oil-gas-and-petrochemical-platform-and-plant-rounds",
-   "rank": 174,
+   "rank": 173,
    "name": "Platform and plant rounds",
    "tasks": "Inspect, read gauges, detect gas and leaks",
    "industry": "Oil, gas and petrochemical",
@@ -9990,7 +9943,7 @@
   },
   {
    "id": "food-beverage-and-cpg-qa-sampling-and-line-checks",
-   "rank": 175,
+   "rank": 174,
    "name": "QA sampling and line checks",
    "tasks": "Pull samples, check weights, seals, foreign objects",
    "industry": "Food, beverage and CPG",
@@ -10036,7 +9989,7 @@
   },
   {
    "id": "hospitals-environment-of-care-rounds",
-   "rank": 176,
+   "rank": 175,
    "name": "Environment-of-care rounds",
    "tasks": "Check fire doors, extinguishers, eyewash, fridge temps, spills",
    "industry": "Hospitals",
@@ -10082,7 +10035,7 @@
   },
   {
    "id": "meat-poultry-and-seafood-processing-product-qa-inspection",
-   "rank": 177,
+   "rank": 176,
    "name": "Product QA inspection",
    "tasks": "Check bone fragments, trim, labels",
    "industry": "Meat, poultry and seafood processing",
@@ -10128,7 +10081,7 @@
   },
   {
    "id": "defense-and-public-safety-explosive-ordnance-disposal",
-   "rank": 178,
+   "rank": 177,
    "name": "Explosive ordnance disposal",
    "tasks": "Approach, inspect, manipulate, remove devices",
    "industry": "Defense and public safety",
@@ -10174,7 +10127,7 @@
   },
   {
    "id": "aerospace-and-defense-manufacturing-sanding-and-surface-prep",
-   "rank": 179,
+   "rank": 178,
    "name": "Sanding and surface prep",
    "tasks": "Sand and scuff panels before paint",
    "industry": "Aerospace and defense manufacturing",
@@ -10220,7 +10173,7 @@
   },
   {
    "id": "rail-transit-and-fleet-maintenance-underbody-and-wheel-inspection",
-   "rank": 180,
+   "rank": 179,
    "name": "Underbody and wheel inspection",
    "tasks": "Inspect wheels, brakes, undercarriage",
    "industry": "Rail, transit and fleet maintenance",
@@ -10266,7 +10219,7 @@
   },
   {
    "id": "electronics-assembly-oven-and-coating-racks",
-   "rank": 181,
+   "rank": 180,
    "name": "Oven and coating racks",
    "tasks": "Load boards into coating lines and ovens",
    "industry": "Electronics assembly",
@@ -10312,7 +10265,7 @@
   },
   {
    "id": "cold-chain-and-freezers-dock-moves",
-   "rank": 182,
+   "rank": 181,
    "name": "Dock moves",
    "tasks": "Move goods between freezer and dock",
    "industry": "Cold chain and freezers",
@@ -10358,7 +10311,7 @@
   },
   {
    "id": "plastics-rubber-and-molding-resin-and-colorant-top-up",
-   "rank": 183,
+   "rank": 182,
    "name": "Resin and colorant top-up",
    "tasks": "Move gaylords and bags, fill hoppers and dryers, check levels",
    "industry": "Plastics, rubber and molding",
@@ -10404,7 +10357,7 @@
   },
   {
    "id": "chemicals-coatings-and-materials-process-sampling-and-rounds",
-   "rank": 184,
+   "rank": 183,
    "name": "Process sampling and rounds",
    "tasks": "Draw samples, read gauges, check leaks, deliver to lab",
    "industry": "Chemicals, coatings and materials",
@@ -10450,7 +10403,7 @@
   },
   {
    "id": "metals-foundry-and-steel-furnace-and-die-maintenance-assist",
-   "rank": 185,
+   "rank": 184,
    "name": "Furnace and die maintenance assist",
    "tasks": "Coat dies, clear skulls, swap consumables",
    "industry": "Metals, foundry and steel",
@@ -10496,7 +10449,7 @@
   },
   {
    "id": "pharma-and-medical-device-manufacturing-line-changeover-support",
-   "rank": 186,
+   "rank": 185,
    "name": "Line changeover support",
    "tasks": "Swap change parts, stage packaging",
    "industry": "Pharma and medical device manufacturing",
@@ -10542,7 +10495,7 @@
   },
   {
    "id": "trucking-yards-and-fleets-fueling-and-charging",
-   "rank": 187,
+   "rank": 186,
    "name": "Fueling and charging",
    "tasks": "Plug in chargers, fuel trucks",
    "industry": "Trucking yards and fleets",
@@ -10588,7 +10541,7 @@
   },
   {
    "id": "furniture-wood-and-building-products-sanding",
-   "rank": 188,
+   "rank": 187,
    "name": "Sanding",
    "tasks": "Sand panels and frames",
    "industry": "Furniture, wood and building products",
@@ -10634,7 +10587,7 @@
   },
   {
    "id": "clinical-and-research-labs-glassware-washing",
-   "rank": 189,
+   "rank": 188,
    "name": "Glassware washing",
    "tasks": "Collect, load washers, return",
    "industry": "Clinical and research labs",
@@ -10680,7 +10633,7 @@
   },
   {
    "id": "textiles-apparel-and-footwear-sewing-line-material-handling",
-   "rank": 190,
+   "rank": 189,
    "name": "Sewing-line material handling",
    "tasks": "Move bundles between stations",
    "industry": "Textiles, apparel and footwear",
@@ -10726,7 +10679,7 @@
   },
   {
    "id": "veterinary-and-lab-animal-care-cage-wash",
-   "rank": 191,
+   "rank": 190,
    "name": "Cage wash",
    "tasks": "Dump bedding, load tunnel washers, restack",
    "industry": "Veterinary and lab animal care",
@@ -10772,7 +10725,7 @@
   },
   {
    "id": "pharma-and-medical-device-manufacturing-in-process-qa-sampling-and-inspection",
-   "rank": 192,
+   "rank": 191,
    "name": "In-process QA sampling and inspection",
    "tasks": "Pull samples, visual checks, records",
    "industry": "Pharma and medical device manufacturing",
@@ -10818,7 +10771,7 @@
   },
   {
    "id": "water-and-wastewater-chemical-delivery",
-   "rank": 193,
+   "rank": 192,
    "name": "Chemical delivery",
    "tasks": "Move chemical totes and drums",
    "industry": "Water and wastewater",
@@ -10864,7 +10817,7 @@
   },
   {
    "id": "interior-construction-elevator-shaft-anchors",
-   "rank": 194,
+   "rank": 193,
    "name": "Elevator shaft anchors",
    "tasks": "Measure, drill, bolt rail brackets",
    "industry": "Interior construction",
@@ -10910,7 +10863,7 @@
   },
   {
    "id": "aerospace-and-defense-manufacturing-tool-control-and-fod-checks",
-   "rank": 195,
+   "rank": 194,
    "name": "Tool control and FOD checks",
    "tasks": "Issue and return tools, check kits, sweep for debris",
    "industry": "Aerospace and defense manufacturing",
@@ -10956,7 +10909,7 @@
   },
   {
    "id": "textiles-apparel-and-footwear-folding-and-bagging",
-   "rank": 196,
+   "rank": 195,
    "name": "Folding and bagging",
    "tasks": "Fold garments, bag, tag, inspect",
    "industry": "Textiles, apparel and footwear",
@@ -11002,7 +10955,7 @@
   },
   {
    "id": "clinical-and-research-labs-consumables-restock",
-   "rank": 197,
+   "rank": 196,
    "name": "Consumables restock",
    "tasks": "Restock tips, plates, reagents",
    "industry": "Clinical and research labs",
@@ -11048,7 +11001,7 @@
   },
   {
    "id": "metals-foundry-and-steel-melt-sampling-and-temperature-probing",
-   "rank": 198,
+   "rank": 197,
    "name": "Melt sampling and temperature probing",
    "tasks": "Dip probes, deliver samples, log temperatures",
    "industry": "Metals, foundry and steel",
@@ -11094,7 +11047,7 @@
   },
   {
    "id": "mining-and-quarrying-sampling-and-lab-prep",
-   "rank": 199,
+   "rank": 198,
    "name": "Sampling and lab prep",
    "tasks": "Collect and prep ore samples",
    "industry": "Mining and quarrying",
@@ -11140,7 +11093,7 @@
   },
   {
    "id": "nuclear-and-radiological-radiation-surveys",
-   "rank": 200,
+   "rank": 199,
    "name": "Radiation surveys",
    "tasks": "Survey rooms, swipe for contamination, log",
    "industry": "Nuclear and radiological",
@@ -11186,7 +11139,7 @@
   },
   {
    "id": "glass-ceramics-and-building-materials-kiln-and-lehr-loading",
-   "rank": 201,
+   "rank": 200,
    "name": "Kiln and lehr loading",
    "tasks": "Load and unload kiln cars and racks",
    "industry": "Glass, ceramics and building materials",
@@ -11232,7 +11185,7 @@
   },
   {
    "id": "plastics-rubber-and-molding-regrind-and-scrap",
-   "rank": 202,
+   "rank": 201,
    "name": "Regrind and scrap",
    "tasks": "Collect rejects and runners, feed granulators",
    "industry": "Plastics, rubber and molding",
@@ -11278,7 +11231,7 @@
   },
   {
    "id": "aerospace-and-defense-manufacturing-ply-and-kit-cutting-support",
-   "rank": 203,
+   "rank": 202,
    "name": "Ply and kit cutting support",
    "tasks": "Unload ply cutters, kit plies for layup",
    "industry": "Aerospace and defense manufacturing",
@@ -11324,7 +11277,7 @@
   },
   {
    "id": "metals-foundry-and-steel-coil-and-bar-labeling-and-checks",
-   "rank": 204,
+   "rank": 203,
    "name": "Coil and bar labeling and checks",
    "tasks": "Tag, strap, label; inspect surface defects",
    "industry": "Metals, foundry and steel",
@@ -11370,7 +11323,7 @@
   },
   {
    "id": "clinical-and-research-labs-freezer-retrieval",
-   "rank": 205,
+   "rank": 204,
    "name": "Freezer retrieval",
    "tasks": "Pull and return boxes from -80°C freezers",
    "industry": "Clinical and research labs",
@@ -11416,7 +11369,7 @@
   },
   {
    "id": "nuclear-and-radiological-decommissioning-cutting-and-packing",
-   "rank": 206,
+   "rank": 205,
    "name": "Decommissioning cutting and packing",
    "tasks": "Cut components, pack waste drums",
    "industry": "Nuclear and radiological",
@@ -11462,7 +11415,7 @@
   },
   {
    "id": "furniture-wood-and-building-products-assembly-kitting",
-   "rank": 207,
+   "rank": 206,
    "name": "Assembly kitting",
    "tasks": "Kit hardware and parts per order",
    "industry": "Furniture, wood and building products",
@@ -11508,7 +11461,7 @@
   },
   {
    "id": "greenhouses-nurseries-and-vertical-farms-grow-tray-handling-and-plant-checks",
-   "rank": 208,
+   "rank": 207,
    "name": "Grow tray handling and plant checks",
    "tasks": "Move trays, seed, harvest, inspect plants",
    "industry": "Greenhouses, nurseries and vertical farms",
@@ -11554,7 +11507,7 @@
   },
   {
    "id": "meat-poultry-and-seafood-processing-fish-handling",
-   "rank": 209,
+   "rank": 208,
    "name": "Fish handling",
    "tasks": "Handle fish between machines",
    "industry": "Meat, poultry and seafood processing",
@@ -11600,7 +11553,7 @@
   },
   {
    "id": "forestry-tree-planting",
-   "rank": 210,
+   "rank": 209,
    "name": "Tree planting",
    "tasks": "Plant seedlings",
    "industry": "Forestry",
@@ -11643,6 +11596,53 @@
    "laborPerRobot": 9993,
    "maxRobotPrice": 583,
    "fit": 15
+  },
+  {
+   "id": "waste-recycling-and-hazardous-handling-building-abatement",
+   "rank": 210,
+   "name": "Abatement removal and bag-out (asbestos and lead)",
+   "tasks": "Wet-strip floor tile and mastic, bag the waste, HEPA-vacuum, haul bags to loadout",
+   "industry": "Waste, recycling and hazardous handling",
+   "sector": "Infrastructure, energy and field",
+   "workersK": 7,
+   "wageK": 50,
+   "marketM": 500.5,
+   "danger": "H",
+   "dangerWhy": "Asbestos fibres and lead dust: can kill, decades later",
+   "doable": "P",
+   "doableWhy": "Floor tile and bag hauling repeat; overhead and pipe work do not",
+   "whoToday": "Manual, with ride-on scrapers and remote-controlled demolition machines",
+   "open": true,
+   "valueBeyondLabor": "",
+   "automatedShare": 0,
+   "automatedM": 0,
+   "automatedBasis": "",
+   "sourced": false,
+   "basis": "Estimate: about a third of the hours of ~22K building abatement workers, who are the remainder of 51,710 hazardous materials removal workers (BLS OEWS May 2025) after the drum, nuclear and CBRN rows. Containment and negative-air setup, cleanup, decontamination and air testing are left out. Wage set near the occupation median ($49,450).",
+   "lf": 1.43,
+   "loadedHourly": 34.38,
+   "soc": "47-4041.00",
+   "socTitle": "Hazardous Materials Removal Workers",
+   "repeatability": 43,
+   "repeatParts": {
+    "Importance of repeating same tasks": 3.68,
+    "Time spent making repetitive motions": 3.31,
+    "Pace set by the speed of equipment": 1.95,
+    "Freedom to set own tasks and priorities": 4.08
+   },
+   "siteType": "moving",
+   "siteHours": 2080,
+   "siteHoursLabel": "One shift, weekdays",
+   "sites": 5302,
+   "sitesSource": "Census County Business Patterns 2022, NAICS 562: establishments with 20+ employees",
+   "sitesSourced": true,
+   "ftePerSite": 0.99,
+   "robotsPerSite": 1.55,
+   "utilization": 1.0,
+   "laborPerRobot": 22791,
+   "maxRobotPrice": 1329,
+   "fit": 34,
+   "keywords": "asbestos lead paint abatement remediation hazmat demolition renovation strip-out"
   },
   {
    "id": "defense-and-public-safety-cbrn-and-hazmat-sampling",

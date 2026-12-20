@@ -9,7 +9,7 @@ Website for Facio Robotics. Next.js (App Router) + Tailwind CSS, hosted on Verce
 
 ## Data
 
-`src/data/marketplace.json` holds the marketplace dataset, exported from the Facio market deep dive (canvas: 232 applications, five markets) plus rows added here since (building abatement). To update the page, replace that file and redeploy.
+`src/data/marketplace.json` holds the marketplace dataset, exported from the Facio market deep dive (canvas: 232 applications, five markets) plus rows added here since (abatement removal and bag-out). To update the page, replace that file and redeploy.
 
 ## Develop
 
