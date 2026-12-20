@@ -590,7 +590,7 @@ function Table({
               type="search"
               value={f.q}
               onChange={(e) => setF({ ...f, q: e.target.value })}
-              placeholder="Ask in plain words, e.g. hospital waste over $1B"
+              placeholder="Ask anything, e.g. 10 best jobs for robots today"
               className="h-11 w-full rounded-md border border-line bg-canvas px-5 text-sm outline-none placeholder:text-mute/70 focus:border-ink"
             />
           </label>
@@ -909,7 +909,7 @@ export default function Explorer() {
   const res = useMemo(() => search(f.q), [f.q]);
 
   const rows = useMemo(() => {
-    return res.rows.filter(
+    const kept = res.rows.filter(
       (a) =>
         (f.sector === "all" || a.sector === f.sector) &&
         (!f.danger.length || f.danger.includes(a.danger)) &&
@@ -919,6 +919,10 @@ export default function Explorer() {
         a.fit >= f.minFit &&
         (!f.robotPrice || a.maxRobotPrice >= f.robotPrice),
     );
+    // "top 10": order as asked, then keep that many
+    if (!res.limit) return kept;
+    const s = res.sort;
+    return (s ? [...kept].sort((a, b) => (a[s.key] - b[s.key]) * s.dir) : kept).slice(0, res.limit);
   }, [f, res]);
 
   const shown = useMemo(() => new Set(rows.map((a) => a.id)), [rows]);

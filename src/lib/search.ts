@@ -29,6 +29,8 @@ export interface SearchResult {
   corrected: { from: string; to: string }[];
   /** no row had every word, so rows holding any of the words are shown */
   loose: boolean;
+  /** "top 10", "5 best": show only this many */
+  limit: number | null;
 }
 
 /* ---------- words ---------- */
@@ -38,7 +40,11 @@ const STOP = new Set(
     "a an the of for in on at to and or with that which where who is are be do does can could what show me find list " +
     "all any job jobs work task tasks application applications app apps market markets robot robots robotic robotics " +
     "labor labour spend spending us usa american today now yet per each than i we you it its this these those by from " +
-    "industry industries sector sectors about like please want need looking look biggest largest top smallest best highest lowest most first only just"
+    "industry industries sector sectors about like please want need looking look biggest largest top smallest best highest lowest most first only just " +
+    "tell give should would will shall may might tackle tackled tackling capture captured capturing scenario scenarios cap size " +
+    "good great many much how there have has had get got some into not but more less also when why right worth go after " +
+    "target targeting pursue build company companies startup startups opportunity opportunities idea ideas use case cases " +
+    "money dollar dollars big large small one ones thing things kind kinds type types currently possible possibly really very"
   ).split(" "),
 );
 
@@ -228,12 +234,13 @@ interface Parsed {
   open: boolean | null;
   tests: ((a: App) => boolean)[];
   sort: SearchResult["sort"];
+  limit: number | null;
   understood: Understood[];
 }
 
 const CMP = "(over|above|more than|greater than|at least|minimum|min|>=|>|under|below|less than|fewer than|at most|maximum|max|<=|<|up to)";
 const NUM = "(\\$?)\\s*(\\d+(?:[.,]\\d+)?)\\s*(billion|bn|b|million|mm|m|thousand|k)?(?![a-z0-9])";
-const FIELD = "(workers|people|employees|staff|headcount|wages?|salary|salaries|pay|fit|score|suitability|market|labor spend|spend|a month|per month|/ ?mo(?:nth)?|monthly)";
+const FIELD = "(workers|people|employees|staff|headcount|wages?|salary|salaries|pay|fit|score|suitability|market cap|market size|markets?|labor spend|spend|in labor|of labor|a month|per month|/ ?mo(?:nth)?|monthly)";
 
 type NumField = "marketM" | "workersK" | "wageK" | "fit" | "maxRobotPrice";
 
@@ -243,7 +250,7 @@ function fieldOf(word: string | undefined, unit: string | undefined, dollar: boo
   if (/wage|salar|^pay$/.test(w)) return "wageK";
   if (/month|mo$|mo\b/.test(w)) return "maxRobotPrice";
   if (/fit|score|suitab/.test(w)) return "fit";
-  if (/market|spend/.test(w)) return "marketM";
+  if (/market|spend|labor/.test(w)) return "marketM";
   const u = unit ?? "";
   if (/^(b|bn|billion)$/.test(u)) return "marketM";
   if (/^(m|mm|million)$/.test(u)) return dollar ? "marketM" : "workersK";
@@ -281,7 +288,7 @@ function numLabel(field: NumField, more: boolean, v: number): string {
 }
 
 function parse(query: string): Parsed {
-  const p: Parsed = { rest: " " + query.toLowerCase().replace(/[“”"]/g, " ") + " ", danger: [], doable: [], site: [], open: null, tests: [], sort: null, understood: [] };
+  const p: Parsed = { rest: " " + query.toLowerCase().replace(/[“”"]/g, " ") + " ", danger: [], doable: [], site: [], open: null, tests: [], sort: null, limit: null, understood: [] };
 
   /** Run a rule; on a match, cut the text out and record what was understood. */
   const take = (re: RegExp, on: (m: RegExpExecArray) => string | null) => {
@@ -304,6 +311,20 @@ function parse(query: string): Parsed {
     return numLabel(field, more, v);
   };
 
+  // "top 10", "10 best", "five biggest": keep the word for the sorting rules, take the count
+  const COUNT: Record<string, number> = { three: 3, five: 5, ten: 10, twenty: 20 };
+  const lim = /\b(?:top|best|first|biggest|largest)\s+(\d{1,3}|three|five|ten|twenty)\b|\b(\d{1,3}|three|five|ten|twenty)\s+(?=(?:best|top|biggest|largest|most|highest|safest|jobs?|markets?|applications?)\b)/.exec(p.rest);
+  if (lim) {
+    const raw = lim[1] ?? lim[2];
+    const n = COUNT[raw] ?? parseInt(raw, 10);
+    if (n > 0 && n <= 233) {
+      p.limit = n;
+      p.understood.push({ label: `Top ${n}`, src: raw });
+      const at = lim.index + lim[0].indexOf(raw);
+      p.rest = p.rest.slice(0, at) + " " + p.rest.slice(at + raw.length);
+    }
+  }
+
   // "pays a $8k robot", "$6k robot", "robot at $6k a month"
   take(new RegExp(`(?:pays?(?: for)?(?: an?)? |afford(?:s)?(?: an?)? )?${NUM}\\s*(?:/ ?mo(?:nth)?|a month|per month|monthly)?\\s*robots?\\b`), (m) =>
     number("maxRobotPrice", "over", m[2], m[3] ?? (parseFloat(m[2]) < 100 ? "k" : undefined)),
@@ -323,7 +344,7 @@ function parse(query: string): Parsed {
     p.open = true;
     return "No mobile robot yet";
   });
-  take(/\b(already automated|with robots( today)?|has robots|have robots|robots? (already )?(doing|deployed)( it| today)?)\b/, () => {
+  take(/\b(already automated|already (has|have) robots|robots? already( at work| doing (it|this)| deployed)?|where robots (work|are) today)\b/, () => {
     p.open = false;
     return "Robots already at work";
   });
@@ -337,10 +358,13 @@ function parse(query: string): Parsed {
     p.doable.push("P");
     return "Partly doable";
   });
-  take(/\b((robot[- ])?doable( today| now)?|robots? can do( it)?( today| now)?|a robot can do( today| now)?|ready (today|now)|feasible( today)?)\b/, () => {
-    p.doable.push("Y");
-    return "Robot-doable today";
-  });
+  take(
+    /\b((robot[- ])?doable( today| now)?|(a )?robots? (can|could) (do|take|handle)( it| on)?( today| now)?|ready (today|now)|ready for robots|feasible( today)?|automatable( today)?|(can|could|should) be (captured|tackled|automated|done|addressed|won)( (with|by) (a )?robots?)?( today| now)?|(tackle|capture|automate|addressable)( with robots)? (today|now))\b/,
+    () => {
+      p.doable.push("Y");
+      return "Robot-doable today";
+    },
+  );
 
   // danger
   take(/\b(high[- ]danger|high[- ]risk|most dangerous|dangerous|deadly|lethal|life[- ]threatening|can kill|kill or maim)\b/, () => {
@@ -381,7 +405,8 @@ function parse(query: string): Parsed {
   take(/\b(most (workers|people|staff)|biggest workforce|largest workforce)\b/, sort("workersK", -1, "Most workers first"));
   take(/\b(best (robot )?(fit|suited)|most suitable|best for (a )?robots?|highest (fit|score|suitability)|easiest)\b/, sort("fit", -1, "Best robot fit first"));
   take(/\b(highest (max )?robot pay|pays? (a robot )?(the )?most|most a robot (can|could) charge)\b/, sort("maxRobotPrice", -1, "Highest robot pay first"));
-  take(/\b(biggest|largest|top|highest spend)\b/, sort("marketM", -1, "Largest labor spend first"));
+  take(/\b(best|most (promising|attractive|suitable)|strongest|ideal)\b/, sort("fit", -1, "Best robot fit first"));
+  take(/\b(biggest|largest|top|highest spend|most (money|labor|spend))\b/, sort("marketM", -1, "Largest labor spend first"));
   take(/\b(smallest|niche)\b/, sort("marketM", 1, "Smallest labor spend first"));
 
   return p;
@@ -390,7 +415,7 @@ function parse(query: string): Parsed {
 /* ---------- search ---------- */
 
 const NAMES = new Map(marketplace.apps.map((a) => [a.name.toLowerCase(), a]));
-const NONE: SearchResult = { active: false, rows: marketplace.apps, scores: null, sort: null, understood: [], corrected: [], loose: false };
+const NONE: SearchResult = { active: false, rows: marketplace.apps, scores: null, sort: null, understood: [], corrected: [], loose: false, limit: null };
 
 export function search(query: string): SearchResult {
   const q = query.trim();
@@ -411,12 +436,20 @@ export function search(query: string): SearchResult {
   );
 
   const terms = [...new Set(stems(p.rest).filter((t) => !STOP.has(t) && t.length > 1))];
-  const base = { active: true, sort: p.sort, understood: p.understood };
+  // "top 10" with no order asked for means the ten largest
+  const sort = p.sort ?? (p.limit ? ({ key: "marketM", dir: -1 } as const) : null);
+  const base = { active: true, sort, understood: p.understood, limit: p.limit };
   if (!terms.length) return { ...base, rows: pool.map((d) => d.app), scores: null, corrected: [], loose: false };
 
   // the last word may still be being typed, unless the query ends in a space
   const typing = !/\s$/.test(query);
-  const expanded = terms.map((t, i) => ({ t, ...expand(t, typing && i === terms.length - 1) }));
+  let expanded = terms.map((t, i) => ({ t, ...expand(t, typing && i === terms.length - 1) }));
+  // in a full question, words that appear in no job ("tell", "scenarios") are noise, not requirements
+  const known = expanded.filter((e) => e.hits.size > 0);
+  if (known.length < expanded.length && (p.understood.length > 0 || terms.length >= 3)) {
+    if (!known.length) return { ...base, rows: pool.map((d) => d.app), scores: null, corrected: [], loose: false };
+    expanded = known;
+  }
   const corrected = expanded.filter((e) => e.fixed).map((e) => ({ from: e.t, to: e.fixed as string }));
   const phrase = words(p.rest).join(" ");
 
@@ -427,7 +460,8 @@ export function search(query: string): SearchResult {
       let best = 0;
       e.hits.forEach((mw, token) => {
         const fw = d.w.get(token);
-        if (fw && fw * mw > best) best = fw * mw;
+        // a related word only counts where the job itself is described, not in company or sector text
+        if (fw && (mw >= 0.5 || fw >= 3) && fw * mw > best) best = fw * mw;
       });
       if (best > 0) matched++;
       total += best;
@@ -454,10 +488,11 @@ export function search(query: string): SearchResult {
 
 /** Example searches shown under the box. */
 export const EXAMPLES = [
+  "10 best jobs to tackle with robots today",
+  "jobs over $5 billion that can be captured today",
   "dangerous jobs with no robot yet",
   "hospital waste",
   "asbestos",
-  "robot-doable over $5B",
   "pays a $8K robot",
   "best paid in manufacturing",
 ];
