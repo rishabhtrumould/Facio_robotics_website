@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-20",
  "stats": {
-  "totalMarket": "$961B",
+  "totalMarket": "$962B",
   "totalWorkers": "15.9M",
-  "appCount": 232,
+  "appCount": 233,
   "industryCount": 59,
   "sectorCount": 8,
   "hdMarket": "$72B",
@@ -11,7 +11,7 @@
   "mdMarket": "$246B",
   "doableMarket": "$438B",
   "notDoableMarket": "$92B",
-  "openMarket": "$393B",
+  "openMarket": "$394B",
   "occMarket": "$25B",
   "occShare": "2.5%",
   "vehicleMarket": "$53B",
@@ -602,6 +602,12 @@
     "item": "Line-side kitting and sequencing",
     "assumption": "80K workers from occupation count",
     "kind": "Recalled"
+   },
+   {
+    "category": "Task share",
+    "item": "Abatement removal and bag-out (asbestos and lead)",
+    "assumption": "~7K worker-equivalents: about a third of the hours of ~22K building abatement workers (51,710 hazardous materials removal workers less the drum, nuclear and CBRN rows). The rest of the crew time is containment and negative-air setup, cleanup and decontamination. The one-third share is a Facio estimate.",
+    "kind": "Estimate"
    }
   ]
  },
@@ -11592,8 +11598,55 @@
    "fit": 15
   },
   {
-   "id": "defense-and-public-safety-cbrn-and-hazmat-sampling",
+   "id": "waste-recycling-and-hazardous-handling-building-abatement",
    "rank": 210,
+   "name": "Abatement removal and bag-out (asbestos and lead)",
+   "tasks": "Wet-strip floor tile and mastic, bag the waste, HEPA-vacuum, haul bags to loadout",
+   "industry": "Waste, recycling and hazardous handling",
+   "sector": "Infrastructure, energy and field",
+   "workersK": 7,
+   "wageK": 50,
+   "marketM": 500.5,
+   "danger": "H",
+   "dangerWhy": "Asbestos fibres and lead dust: can kill, decades later",
+   "doable": "P",
+   "doableWhy": "Floor tile and bag hauling repeat; overhead and pipe work do not",
+   "whoToday": "Manual, with ride-on scrapers and remote-controlled demolition machines",
+   "open": true,
+   "valueBeyondLabor": "",
+   "automatedShare": 0,
+   "automatedM": 0,
+   "automatedBasis": "",
+   "sourced": false,
+   "basis": "Estimate: about a third of the hours of ~22K building abatement workers, who are the remainder of 51,710 hazardous materials removal workers (BLS OEWS May 2025) after the drum, nuclear and CBRN rows. Containment and negative-air setup, cleanup, decontamination and air testing are left out. Wage set near the occupation median ($49,450).",
+   "lf": 1.43,
+   "loadedHourly": 34.38,
+   "soc": "47-4041.00",
+   "socTitle": "Hazardous Materials Removal Workers",
+   "repeatability": 43,
+   "repeatParts": {
+    "Importance of repeating same tasks": 3.68,
+    "Time spent making repetitive motions": 3.31,
+    "Pace set by the speed of equipment": 1.95,
+    "Freedom to set own tasks and priorities": 4.08
+   },
+   "siteType": "moving",
+   "siteHours": 2080,
+   "siteHoursLabel": "One shift, weekdays",
+   "sites": 5302,
+   "sitesSource": "Census County Business Patterns 2022, NAICS 562: establishments with 20+ employees",
+   "sitesSourced": true,
+   "ftePerSite": 0.99,
+   "robotsPerSite": 1.55,
+   "utilization": 1.0,
+   "laborPerRobot": 22791,
+   "maxRobotPrice": 1329,
+   "fit": 34,
+   "keywords": "asbestos lead paint abatement remediation hazmat demolition renovation strip-out"
+  },
+  {
+   "id": "defense-and-public-safety-cbrn-and-hazmat-sampling",
+   "rank": 211,
    "name": "CBRN and hazmat sampling",
    "tasks": "Collect samples in contaminated areas",
    "industry": "Defense and public safety",
@@ -11639,7 +11692,7 @@
   },
   {
    "id": "mining-and-quarrying-explosive-charging",
-   "rank": 211,
+   "rank": 212,
    "name": "Explosive charging",
    "tasks": "Load drill holes",
    "industry": "Mining and quarrying",
@@ -11685,7 +11738,7 @@
   },
   {
    "id": "paper-packaging-and-printing-core-and-waste-handling",
-   "rank": 212,
+   "rank": 213,
    "name": "Core and waste handling",
    "tasks": "Remove cores and trim waste",
    "industry": "Paper, packaging and printing",
@@ -11731,7 +11784,7 @@
   },
   {
    "id": "waste-recycling-and-hazardous-handling-medical-waste-plant-handling",
-   "rank": 213,
+   "rank": 214,
    "name": "Medical waste plant handling",
    "tasks": "Unload, de-lid, dump, wash bins",
    "industry": "Waste, recycling and hazardous handling",
@@ -11777,7 +11830,7 @@
   },
   {
    "id": "semiconductor-and-cleanroom-metrology-loading-and-checks",
-   "rank": 214,
+   "rank": 215,
    "name": "Metrology loading and checks",
    "tasks": "Load samples into inspection tools, read gauges",
    "industry": "Semiconductor and cleanroom",
@@ -11823,7 +11876,7 @@
   },
   {
    "id": "textiles-apparel-and-footwear-fabric-roll-changes",
-   "rank": 215,
+   "rank": 216,
    "name": "Fabric roll changes",
    "tasks": "Swap rolls on looms, cutters, spreaders",
    "industry": "Textiles, apparel and footwear",
@@ -11869,7 +11922,7 @@
   },
   {
    "id": "3d-printing-and-additive-farms-build-plate-swap",
-   "rank": 216,
+   "rank": 217,
    "name": "Build plate swap",
    "tasks": "Remove finished plate, inspect print, load clean plate, start job",
    "industry": "3D printing and additive farms",
@@ -11915,7 +11968,7 @@
   },
   {
    "id": "ports-and-maritime-reefer-plug-in-and-monitoring",
-   "rank": 217,
+   "rank": 218,
    "name": "Reefer plug-in and monitoring",
    "tasks": "Plug in, unplug and check refrigerated boxes",
    "industry": "Ports and maritime",
@@ -11961,7 +12014,7 @@
   },
   {
    "id": "semiconductor-and-cleanroom-reticle-and-consumables",
-   "rank": 218,
+   "rank": 219,
    "name": "Reticle and consumables",
    "tasks": "Deliver reticle pods, chemicals, slurry, spares",
    "industry": "Semiconductor and cleanroom",
@@ -12007,7 +12060,7 @@
   },
   {
    "id": "nuclear-and-radiological-radwaste-drum-handling",
-   "rank": 219,
+   "rank": 220,
    "name": "Radwaste drum handling",
    "tasks": "Move, scan, stage drums",
    "industry": "Nuclear and radiological",
@@ -12053,7 +12106,7 @@
   },
   {
    "id": "cold-chain-and-freezers-inventory-counts-and-temperature-checks",
-   "rank": 220,
+   "rank": 221,
    "name": "Inventory counts and temperature checks",
    "tasks": "Scan, verify stock, check product temps and door seals",
    "industry": "Cold chain and freezers",
@@ -12099,7 +12152,7 @@
   },
   {
    "id": "glass-ceramics-and-building-materials-lab-sampling",
-   "rank": 221,
+   "rank": 222,
    "name": "Lab sampling",
    "tasks": "Pull samples for QC",
    "industry": "Glass, ceramics and building materials",
@@ -12145,7 +12198,7 @@
   },
   {
    "id": "veterinary-and-lab-animal-care-rack-transport",
-   "rank": 222,
+   "rank": 223,
    "name": "Rack transport",
    "tasks": "Move cage racks between rooms",
    "industry": "Veterinary and lab animal care",
@@ -12191,7 +12244,7 @@
   },
   {
    "id": "veterinary-and-lab-animal-care-feed-water-and-health-checks",
-   "rank": 223,
+   "rank": 224,
    "name": "Feed, water and health checks",
    "tasks": "Refill feed and water, camera check animals",
    "industry": "Veterinary and lab animal care",
@@ -12237,7 +12290,7 @@
   },
   {
    "id": "nuclear-and-radiological-hot-cell-handling",
-   "rank": 224,
+   "rank": 225,
    "name": "Hot cell handling",
    "tasks": "Handle radioactive samples",
    "industry": "Nuclear and radiological",
@@ -12283,7 +12336,7 @@
   },
   {
    "id": "forestry-nursery-seedling-handling",
-   "rank": 225,
+   "rank": 226,
    "name": "Nursery seedling handling",
    "tasks": "Move and grade seedling trays",
    "industry": "Forestry",
@@ -12329,7 +12382,7 @@
   },
   {
    "id": "3d-printing-and-additive-farms-powder-depowdering",
-   "rank": 226,
+   "rank": 227,
    "name": "Powder depowdering",
    "tasks": "Unpack powder cakes, move to depowder stations",
    "industry": "3D printing and additive farms",
@@ -12375,7 +12428,7 @@
   },
   {
    "id": "3d-printing-and-additive-farms-wash-and-cure",
-   "rank": 227,
+   "rank": 228,
    "name": "Wash and cure",
    "tasks": "Move parts through wash and UV cure, check for defects",
    "industry": "3D printing and additive farms",
@@ -12421,7 +12474,7 @@
   },
   {
    "id": "auto-service-dealerships-and-fueling-ev-charging-plug-in",
-   "rank": 228,
+   "rank": 229,
    "name": "EV charging plug-in",
    "tasks": "Plug and unplug chargers for fleets",
    "industry": "Auto service, dealerships and fueling",
@@ -12467,7 +12520,7 @@
   },
   {
    "id": "ports-and-maritime-ship-stores-loading",
-   "rank": 229,
+   "rank": 230,
    "name": "Ship stores loading",
    "tasks": "Move stores and spares aboard",
    "industry": "Ports and maritime",
@@ -12513,7 +12566,7 @@
   },
   {
    "id": "3d-printing-and-additive-farms-sort-bag-label",
-   "rank": 230,
+   "rank": 231,
    "name": "Sort, bag, label",
    "tasks": "Separate parts by order, bag and label",
    "industry": "3D printing and additive farms",
@@ -12559,7 +12612,7 @@
   },
   {
    "id": "textiles-apparel-and-footwear-footwear-last-handling",
-   "rank": 231,
+   "rank": 232,
    "name": "Footwear last handling",
    "tasks": "Move lasts between stations, load ovens",
    "industry": "Textiles, apparel and footwear",
@@ -12605,7 +12658,7 @@
   },
   {
    "id": "3d-printing-and-additive-farms-spool-and-resin-refill",
-   "rank": 232,
+   "rank": 233,
    "name": "Spool and resin refill",
    "tasks": "Swap spools, top up resin tanks",
    "industry": "3D printing and additive farms",

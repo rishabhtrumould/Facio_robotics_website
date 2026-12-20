@@ -19,6 +19,7 @@ import {
   marketplace,
   sum,
 } from "@/lib/marketplace";
+import { type SearchResult, EXAMPLES, search } from "@/lib/search";
 
 const APPS = marketplace.apps;
 const INDUSTRY = new Map(marketplace.industries.map((i) => [i.name, i]));
@@ -537,28 +538,45 @@ function Table({
   open,
   setOpenId,
   chart,
+  res,
 }: {
   f: Filters;
   setF: (f: Filters) => void;
+  /** what the search understood in the query */
+  res: SearchResult;
   rows: App[];
   open: string | null;
   setOpenId: (id: string | null) => void;
   chart: ReactNode;
 }) {
-  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "marketM", dir: -1 });
+  // a column the reader clicked; it holds only until the search text changes
+  const [manual, setManual] = useState<{ key: SortKey; dir: 1 | -1; q: string } | null>(null);
   const [limit, setLimit] = useState(40);
 
+  // order: a clicked column, else what the query asked for ("biggest"), else best match, else labor spend
+  const clicked = manual && manual.q === f.q ? manual : null;
+  const byMatch = !clicked && !res.sort && res.scores !== null;
+  const sort: { key: SortKey; dir: 1 | -1 } = clicked ?? res.sort ?? { key: "marketM", dir: -1 };
+
   const sorted = useMemo(() => {
+    if (byMatch) return rows; // already ranked by the search
     const r = [...rows];
     r.sort((a, b) =>
       sort.key === "name" ? a.name.localeCompare(b.name) * sort.dir : ((a[sort.key] as number) - (b[sort.key] as number)) * sort.dir,
     );
     return r;
-  }, [rows, sort]);
+  }, [rows, byMatch, sort.key, sort.dir]);
 
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
-  const by = (key: SortKey) => setSort((s) => ({ key, dir: s.key === key ? ((-s.dir) as 1 | -1) : key === "name" ? 1 : -1 }));
-  const arrow = (key: SortKey) => (sort.key === key ? (sort.dir === -1 ? " ↓" : " ↑") : "");
+  const by = (key: SortKey) =>
+    setManual({ key, dir: !byMatch && sort.key === key ? ((-sort.dir) as 1 | -1) : key === "name" ? 1 : -1, q: f.q });
+  const arrow = (key: SortKey) => (!byMatch && sort.key === key ? (sort.dir === -1 ? " ↓" : " ↑") : "");
+  /** take one understood phrase back out of the search text */
+  const drop = (src: string) => {
+    const i = f.q.toLowerCase().indexOf(src.toLowerCase());
+    if (i < 0) return;
+    setF({ ...f, q: (f.q.slice(0, i) + " " + f.q.slice(i + src.length)).replace(/\s+/g, " ").trim() });
+  };
   const dirty = JSON.stringify(f) !== JSON.stringify(EMPTY);
 
   return (
@@ -572,7 +590,7 @@ function Table({
               type="search"
               value={f.q}
               onChange={(e) => setF({ ...f, q: e.target.value })}
-              placeholder="Search jobs, industries or companies…"
+              placeholder="Ask in plain words, e.g. hospital waste over $1B"
               className="h-11 w-full rounded-md border border-line bg-canvas px-5 text-sm outline-none placeholder:text-mute/70 focus:border-ink"
             />
           </label>
@@ -590,6 +608,48 @@ function Table({
             </select>
           </label>
         </div>
+        {/* what the search understood, or things to try */}
+        {f.q.trim() === "" ? (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-mute">Try</span>
+            {EXAMPLES.map((ex) => (
+              <button
+                key={ex}
+                type="button"
+                onClick={() => setF({ ...f, q: ex })}
+                className="rounded-full border border-line px-3 py-1 text-mute transition-colors hover:border-mint hover:text-mint"
+              >
+                {ex}
+              </button>
+            ))}
+          </div>
+        ) : (
+          (res.understood.length > 0 || res.corrected.length > 0 || res.loose) && (
+            <div className="flex flex-wrap items-center gap-2 text-sm" aria-live="polite">
+              {res.understood.length > 0 && (
+                <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-mute">Understood as</span>
+              )}
+              {res.understood.map((u) => (
+                <button
+                  key={u.label + u.src}
+                  type="button"
+                  onClick={() => drop(u.src)}
+                  aria-label={`${u.label}. Remove from search.`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-mint bg-mint/10 px-3 py-1 font-medium text-mint transition-colors hover:bg-mint/20"
+                >
+                  {u.label}
+                  <span aria-hidden>×</span>
+                </button>
+              ))}
+              {res.corrected.map((c) => (
+                <span key={c.from} className="text-mute">
+                  Showing <span className="font-medium text-ink">{c.to}</span> for &ldquo;{c.from}&rdquo;.
+                </span>
+              ))}
+              {res.loose && <span className="text-mute">No job has every word, so these are the closest.</span>}
+            </div>
+          )
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-mute">Danger</span>
           {DANGERS.map((d) => (
@@ -688,6 +748,7 @@ function Table({
         <span className="font-semibold text-ink">{rows.length}</span> applications ·{" "}
         <span className="font-semibold text-ink">{fmtMoney(sum(rows, (a) => a.marketM))}</span> labor spend ·{" "}
         <span className="font-semibold text-ink">{fmtWorkers(sum(rows, (a) => a.workersK))}</span> US workers
+        {byMatch && rows.length > 1 && <> · best match first</>}
       </p>
 
       {/* table */}
@@ -778,7 +839,7 @@ function Table({
             {sorted.length === 0 && (
               <tr>
                 <td colSpan={10} className="px-4 py-16 text-center text-mute">
-                  No applications match these filters.
+                  No applications match. Try fewer words, or clear the filters.
                 </td>
               </tr>
             )}
@@ -845,9 +906,10 @@ export default function Explorer() {
     };
   }, [picked]);
 
+  const res = useMemo(() => search(f.q), [f.q]);
+
   const rows = useMemo(() => {
-    const q = f.q.trim().toLowerCase();
-    return APPS.filter(
+    return res.rows.filter(
       (a) =>
         (f.sector === "all" || a.sector === f.sector) &&
         (!f.danger.length || f.danger.includes(a.danger)) &&
@@ -855,10 +917,9 @@ export default function Explorer() {
         (!f.openOnly || a.open) &&
         (!f.site.length || f.site.includes(a.siteType)) &&
         a.fit >= f.minFit &&
-        (!f.robotPrice || a.maxRobotPrice >= f.robotPrice) &&
-        (!q || [a.name, a.industry, a.sector, a.tasks, a.whoToday].some((s) => s.toLowerCase().includes(q))),
+        (!f.robotPrice || a.maxRobotPrice >= f.robotPrice),
     );
-  }, [f]);
+  }, [f, res]);
 
   const shown = useMemo(() => new Set(rows.map((a) => a.id)), [rows]);
 
@@ -899,7 +960,7 @@ export default function Explorer() {
             Explore every job we mapped.
           </h2>
           <p className="mt-4 text-lg text-mute">
-            Search, filter and sort all {APPS.length} applications. Each row carries a robot suitability score and
+            Search in plain words, filter and sort all {APPS.length} applications. Each row carries a robot suitability score and
             the most a robot could charge a month there; set a robot price to see which jobs pay it. Click a row for
             the full robot suitability breakdown, the tasks, the risks, who is automating it today and how we sized
             it.
@@ -909,6 +970,7 @@ export default function Explorer() {
           f={f}
           setF={setFilters}
           rows={rows}
+          res={res}
           open={open}
           setOpenId={setOpenId}
           chart={

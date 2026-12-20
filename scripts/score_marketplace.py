@@ -1,4 +1,4 @@
-"""Score the 232 Physical AI Marketplace applications for robot fit.
+"""Score the Physical AI Marketplace applications for robot fit.
 
 Adds, per application:
   - loaded hourly cost (BLS wage x BLS ECEC loaded-cost factor)
@@ -281,6 +281,7 @@ APP = {
     "waste-recycling-and-hazardous-handling-litter-picking": ("53-7081.00", dict(site="moving")),
     "waste-recycling-and-hazardous-handling-recycling-sorting": ("53-7062.04", {}),
     "waste-recycling-and-hazardous-handling-chemical-drum-handling": ("47-4041.00", {}),
+    "waste-recycling-and-hazardous-handling-building-abatement": ("47-4041.00", dict(site="moving", hours="1shift")),
     "waste-recycling-and-hazardous-handling-battery-and-e-waste-disassembly": ("51-2092.00", {}),
     "waste-recycling-and-hazardous-handling-medical-waste-plant-handling": ("53-7062.00", dict(sites=200)),
     "greenhouses-nurseries-and-vertical-farms-pot-spacing-and-moving": ("45-2092.00", {}),
