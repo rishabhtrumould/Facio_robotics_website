@@ -56,3 +56,80 @@ body {
     transition: none !important;
   }
 }
+
+/* Home page */
+.dotgrid {
+  background-image: radial-gradient(#262626 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.fade-edges {
+  mask-image: radial-gradient(closest-side, black 62%, transparent);
+}
+
+.ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ripple 4.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.15);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.status-dot {
+  animation: status 2.4s ease-in-out infinite;
+}
+
+@keyframes status {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Film grain over the whole site so the dark background has texture. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 75% 80% at 68% 45%, black 20%, transparent 75%);
+}
+
+.hero-glow {
+  background:
+    radial-gradient(42% 52% at 74% 52%, rgb(62 207 142 / 0.2), transparent 70%),
+    radial-gradient(40% 50% at 8% 100%, rgb(70 130 255 / 0.1), transparent 70%),
+    radial-gradient(30% 30% at 40% 0%, rgb(62 207 142 / 0.06), transparent 70%);
+}
+
+.section-glow {
+  background: radial-gradient(50% 100% at 50% 0%, rgb(62 207 142 / 0.07), transparent 70%);
+}
+
+.hairline {
+  background: linear-gradient(to right, transparent, rgb(62 207 142 / 0.5), transparent);
+}
+
+.tile {
+  background: linear-gradient(180deg, #1d1d1d 0%, #161616 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
