@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
+        { source: "/", destination: "/facio/home.html" },
         { source: "/dashboard", destination: `${DASHBOARD}/dashboard` },
         { source: "/dashboard/:path*", destination: `${DASHBOARD}/dashboard/:path*` },
       ],

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080c13">
+<title>Facio — Robotics with a sense of touch</title>
+<meta name="description" content="Facio is building robots with a sense of touch and human-like reflexes for hazardous work.">
+<link rel="preload" href="/facio/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/facio/shoulder.jpg" as="image">
+<style>
+@font-face{font-family:Figtree;src:url(/facio/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+@font-face{font-family:Source;src:url(/facio/source.woff2) format('woff2');font-weight:400;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#0f1419;--paper:#f2f0ea;--ice:#bed6ff;--pad:clamp(24px,5.55vw,135px);--thin:rgba(255,255,255,.24);font:16px Figtree,Arial,sans-serif;background:var(--ink);color:white;font-synthesis:none}
+html,body,h1,h2,h3,p,figure{margin:0}
+button{font:inherit;cursor:pointer;border:none;background:none;padding:0;color:inherit;text-align:left}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:5px}
+img{display:block;width:100%;height:100%;object-fit:cover}
+small,.cap{font:400 .79rem/1.45 Source,monospace;letter-spacing:.085em;text-transform:uppercase}
+.hero,.future{position:relative;isolation:isolate;overflow:hidden;overflow:clip}
+.hero{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding-inline:var(--pad)}
+header,footer,.toolbar,.brand,.shell,.index,.motion{display:flex;align-items:center}
+header,footer,.toolbar,.index{justify-content:space-between}
+header{min-height:clamp(88px,13svh,146px);gap:16px}
+.brand{gap:.29em;font-size:clamp(2rem,2.7vw,3.5rem);line-height:1;letter-spacing:-.065em;font-weight:680;mix-blend-mode:screen}
+.mark{display:block;width:1.47em;aspect-ratio:1.58;background:url(/facio/identity.png) 66.75% 48.8%/668% auto no-repeat;mask-image:radial-gradient(ellipse,black 62%,transparent 77%)}
+.motion{font-size:14px;font-weight:500;gap:12px;min-height:44px}
+.motion i{display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid #fff6;width:36px;aspect-ratio:1;border-radius:50%;transition:background .25s}
+.motion:hover i{background:#fff2}
+.motion i::before,.motion i::after{content:'';width:2px;height:11px;background:white}
+.still .motion i::before{width:0;height:0;border:6px solid transparent;border-left:9px solid;border-right:none;background:none;margin-left:2px}
+.still .motion i::after{display:none}
+
+.hero{background:radial-gradient(ellipse 46% 72% at 78% 47%,#1c3455 0%,#101e34 40%,transparent 83%),#05080e}
+.halo,.portrait{position:absolute;pointer-events:none}
+.halo{inset:0;z-index:-3;overflow:hidden;mix-blend-mode:screen}
+.halo .mark{position:absolute;width:58vw;left:30%;top:14%;opacity:.76;animation:aura 22s ease-in-out infinite alternate;will-change:transform,filter}
+@keyframes aura{
+0%{transform:translate3d(-3%,-2%,0) rotate(-14deg);filter:blur(3px) hue-rotate(-18deg) saturate(1.5)}
+35%{transform:translate3d(-12%,9%,0) rotate(6deg) scale(1.16);filter:blur(6px) hue-rotate(44deg) saturate(1.7)}
+68%{transform:translate3d(7%,-11%,0) rotate(21deg) scale(.98);filter:blur(1px) hue-rotate(85deg) saturate(1.5)}
+100%{transform:translate3d(-6%,2%,0) rotate(-6deg) scale(1.2);filter:blur(3px) hue-rotate(-47deg) saturate(1.35)}}
+.portrait{position:absolute;z-index:-2;right:-2%;top:4%;width:min(48vw,76svh);opacity:.93;mask-image:linear-gradient(140deg,transparent 0%,transparent 23%,black 44%,black 75%,transparent 100%);transform:translateY(var(--drift,0%))}
+.portrait img{width:100%;height:auto;mask-image:linear-gradient(90deg,transparent,black 42%),linear-gradient(transparent,black 14%,black 80%,transparent);mask-composite:intersect}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#05080eff,transparent 73%),linear-gradient(0deg,#05080e,transparent 33%)}
+.manifest{flex:1;display:grid;align-content:center;padding-block:8svh}
+h1,h2,h3{font-weight:480;letter-spacing:-.057em;line-height:1.015;text-wrap:balance}
+h1{font-size:min(8.25vw,14svh,12rem)}
+h1 span{display:block;color:#c3d1e6;font-size:.535em;letter-spacing:-.046em;line-height:1.1;margin-top:.5em;font-weight:400}
+.down{width:24px;height:56px;margin-bottom:5svh;position:relative}
+.down:before{content:'';position:absolute;left:9px;top:0;width:1px;height:50px;background:linear-gradient(transparent,#e9f2ff)}
+.down:after{content:'';position:absolute;top:39px;left:5px;width:8px;height:8px;transform:rotate(45deg);border:solid white;border-width:0 1px 1px 0}
+.lead,.turn{background:#f3f2ed;color:#10161f;padding:clamp(95px,13vw,240px) var(--pad)}
+.lead>div{max-width:74rem;display:grid;grid-template-columns:1fr 1fr;gap:8%;margin:auto;align-items:start}
+.lead h2,.turn h2,.future h2{font-size:clamp(3rem,5.6vw,8rem)}
+.lead p,.note p,.future p{font-size:clamp(1.15rem,1.6vw,1.9rem);line-height:1.46;letter-spacing:-.018em;font-weight:415;text-wrap:pretty}
+.lead p{color:#364354;margin-top:.2em;max-width:37ch}
+.lead p+p{margin-top:1.1em}
+.story{display:grid;grid-template-columns:55% 45%;background:#080d14}
+.frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.frame img{position:absolute;inset:0;object-position:var(--x) center;clip-path:inset(0 0 var(--cut,0%) 0);transform:scale(var(--zoom,1))}
+.frame img[src="/facio/pipe.jpg"]{object-position:57% center}
+.frame img[src="/facio/chemical.jpg"]{object-position:46% center}
+.note{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:6rem var(--pad);border-bottom:1px solid #ffffff18}
+.note img{display:none}
+.note h3{font-size:clamp(2.7rem,4.1vw,7rem);max-width:16ch}
+.note p{margin-top:1.35em;color:#c6ced9;max-width:38ch}
+.note p+p{margin-top:.92em}
+.note aside{margin-top:2.4rem;border-top:1px solid var(--thin);padding-top:1.5rem;max-width:38ch;color:#bdc6d1;line-height:1.44;font-size:clamp(.95rem,1.17vw,1.4rem)}
+.note strong{display:block;color:#fff;font-weight:490;font-size:clamp(2.45rem,3.5vw,5rem);line-height:1;letter-spacing:-.05em;margin-bottom:.24em}
+.turn{text-align:center}.turn h2{max-width:23ch;margin:auto;font-size:clamp(2.7rem,4.9vw,7.4rem)}
+.turn h2+h2{margin-top:.6em;color:#586375}
+.future{display:grid;align-content:center;min-height:100svh;padding:14vh var(--pad);background:radial-gradient(ellipse at 80% 52%,#152747,transparent 63%),#040711}
+.future .halo .mark{width:53%;left:47%;top:18%;animation-delay:-13s;opacity:.66}
+.future canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.future h2{max-width:14ch;font-size:clamp(3rem,5vw,8rem)}
+.future h2+h2{margin-top:.34em;color:#bccfec;max-width:16ch}
+.future p{margin-top:2em;max-width:34ch;color:#f9fafc}
+footer{background:#050810;gap:32px;padding:2.2rem var(--pad);align-items:baseline;border-top:1px solid #ffffff28}
+footer .brand{font-size:1.7rem}
+
+
+
+.still *{animation-play-state:paused!important}
+@media(max-width:1000px){.story{grid-template-columns:50% 50%}.lead>div{gap:5%}.note{padding-inline:4vw}.future .halo{opacity:.58}}
+@media(max-width:750px){
+header{min-height:80px}.brand{font-size:1.8rem}.motion{font-size:.8rem;gap:8px}
+.hero{background:radial-gradient(ellipse 75% 41% at 64% 33%,#263853,#101b2c 48%,transparent 93%),#05080e}
+.hero:after{background:linear-gradient(0deg,#05080e 7%,#05080edb 32%,transparent 57%)}
+.portrait{width:min(80vw,44svh);top:8svh;right:-6%;bottom:auto}
+.halo .mark{width:97vw;left:-10%;top:17%;opacity:.74}
+.manifest{align-content:end;padding:39svh 0 6svh}
+h1{font-size:min(14vw,9svh)}
+.down{height:50px;margin-bottom:4svh}
+.lead>div,.story,.note{display:block}
+.lead h2{font-size:clamp(2.7rem,10vw,4.5rem);max-width:14ch;margin-bottom:2rem}
+.frame{display:none}.note{min-height:0;padding:0 var(--pad) 5.4rem;border:none}
+.note img{display:block;position:relative;width:calc(100% + var(--pad)*2);left:calc(-1 * var(--pad));height:auto;aspect-ratio:1.25;object-position:var(--mobile) center;margin-bottom:2.6rem}
+.note img[src="/facio/chemical.jpg"]{object-position:46% center}
+.note img[src="/facio/pipe.jpg"]{object-position:54% center}
+.note h3{font-size:clamp(2.5rem,9.2vw,4.4rem)}
+.note p{margin-top:1.05em}.note aside{margin-top:1.8rem}
+.turn{text-align:left}.turn h2{font-size:clamp(2.28rem,8.5vw,4.5rem)}
+.future{min-height:0;padding:62vw var(--pad) 6rem}
+.future .halo{opacity:1}.future .halo .mark{width:84%;left:8%;top:6%}
+.future h2{font-size:clamp(2.4rem,8.8vw,4.8rem)}
+footer{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.halo .mark{animation-play-state:paused}}
+</style>
+</head><body>
+<main>
+<section class="hero">
+<div class="portrait" aria-hidden="true">
+<img src="/facio/shoulder.jpg" alt="" fetchpriority="high"></div>
+<div aria-hidden="true" class="halo"><i class="mark"></i></div>
+<header><span class="brand"><i class="mark" aria-hidden="true"></i>Facio</span><button type="button" class="motion"><span>Pause motion</span><i aria-hidden="true"></i></button></header>
+<div class="manifest">
+<h1>Put robots in<br>harm’s way,<span>so people don’t have to.</span></h1>
+</div>
+<div class="down" aria-hidden="true"></div></section>
+<section class="lead"><div>
+<h2>The hospital already had robots.</h2>
+<div><p>In the basement, our founder watched a worker push a cart of radioactive waste from cancer treatment past a radiation monitor.</p>
+<p>The alarm sounded. Red lights flashed. The worker silenced it and kept walking.</p>
+<p>For him, it was just another trip.</p></div></div></section>
+<section class="story" aria-label="Work in the field">
+<div aria-hidden="true" class="frame"><img src="/facio/hospital.jpg" alt="Hospital worker pushing a closed cart marked for radioactive waste" class="on" style="--x:70%;--mobile:72%" fetchpriority="high">
+<img src="/facio/switchgear.jpg" alt="Technician turning a racking crank on a closed switchgear cabinet" class="" style="--x:58%;--mobile:60%" loading="lazy">
+<img src="/facio/chemical.jpg" alt="Operator taking a process sample at a closed sampling station" class="" style="--x:58%;--mobile:60%" loading="lazy">
+<img src="/facio/pipe.jpg" alt="Technician pressing an ultrasonic probe against exposed pipe through a cutout in the insulation" class="" style="--x:68%;--mobile:68%" loading="lazy"></div>
+<div class="notes">
+<article class="note"><img src="/facio/hospital.jpg" alt="Hospital worker pushing a closed cart marked for radioactive waste" class="on" style="--x:70%;--mobile:72%" fetchpriority="high"><h3>Why was he still pushing that cart?</h3><p>The hospital’s robots could tow specially fitted carts. The waste team still spent hours each shift pushing heavy loads through doors, down corridors and into elevators.</p><p>Radioactive waste from cancer treatment. Biohazardous waste from the wards. One trip to the loading dock, then back for the next cart.</p><aside><strong>5,831</strong>injuries among cleaning staff at 1,451 U.S. hospital sites in 2025, across all causes. Together, they accounted for 92,063 days away from work.</aside></article>
+<article class="note"><img src="/facio/switchgear.jpg" alt="Technician turning a racking crank on a closed switchgear cabinet" class="" style="--x:58%;--mobile:60%" loading="lazy"><h3>A few feet can make a difference.</h3><p>In an electrical room, a technician stands within arm’s reach of the switchgear to move a circuit breaker out of service.</p><p>If a fault triggers an arc flash, the person closest to the cabinet faces intense heat, a pressure wave and molten metal. How much of that work could be done from a safe distance?</p><aside><strong>35,000°F</strong>Temperatures inside an electrical arc can exceed this in a fraction of a second.</aside></article>
+<article class="note"><img src="/facio/chemical.jpg" alt="Operator taking a process sample at a closed sampling station" class="" style="--x:58%;--mobile:60%" loading="lazy"><h3>The plant runs around the clock. So do the rounds.</h3><p>A sample from a chemical line can tell the team whether a batch is on spec or the process needs adjusting.</p><p>At a manual sampling station, every reading starts with someone returning to the line. A leaking connection can put that person in the path of a chemical release.</p></article>
+<article class="note"><img src="/facio/pipe.jpg" alt="Technician pressing an ultrasonic probe against exposed pipe through a cutout in the insulation" class="" style="--x:68%;--mobile:68%" loading="lazy"><h3>What happens between inspections?</h3><p>A pipe can wear thin from the inside while its surface looks unchanged. Heat and limited access can keep crews from checking it as often as they need to.</p><p>A series of readings can give maintenance teams time to plan a repair. If the first warning is a leak, the plant may have to shut down that day.</p></article>
+</div>
+</section>
+<section class="turn">
+<h2>Some work puts people in danger.</h2><h2>Some work goes undone because it’s too dangerous to send someone in.</h2></section>
+<section class="future">
+<div aria-hidden="true" class="halo"><i class="mark"></i></div>
+<canvas aria-hidden="true"></canvas>
+<h2>Vision tells a robot what surrounds it.</h2>
+<h2>Force feedback tells it how to interact with it.</h2>
+<p>At Facio, we’re building robots with a sense of touch and human-like reflexes. We’re starting in hospitals.</p>
+</section>
+</main>
+<footer><span class="brand"><i class="mark" aria-hidden="true"></i>Facio</span></footer>
+<script>
+const get=s=>document.querySelector(s),list=s=>Array.from(document.querySelectorAll(s));
+const frames=list('.frame img'),notes=list('.note');
+const pref=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:750px)');
+let paused=pref.matches;
+const clamp=n=>Math.min(1,Math.max(0,n));
+function layout(){
+  const h=innerHeight;
+  if(!mobile.matches){
+    const tops=notes.map(el=>el.getBoundingClientRect().top/h);
+    frames.forEach((img,i)=>{
+      const reveal=i===0?1:clamp((.86-tops[i])/.72);
+      img.style.setProperty('--cut',(100-(paused?Math.round(reveal):reveal)*100)+'%');
+      img.style.setProperty('--zoom',paused?1:1+.055*clamp(.6-tops[i]));
+    });
+  }
+  get('.portrait').style.setProperty('--drift',paused?'0%':Math.min(12,scrollY/h*12)+'%');
+}
+let pending=false;
+function requestLayout(){
+  if(!pending)requestAnimationFrame(()=>{layout();pending=false});
+  pending=true;
+}
+addEventListener('scroll',requestLayout,{passive:true});
+addEventListener('resize',requestLayout);
+layout();
+const canvas=get('canvas'),ctx=canvas.getContext('2d');
+let visible=false,loop=0,last=0,elapsed=0;
+function draw(t){
+  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2);
+  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
+    canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
+  }
+  ctx.clearRect(0,0,w,h);
+  const gap=Math.max(17,w/55),x0=w*(mobile.matches?.5:.74)+w*.07*Math.sin(t*.67),y0=h*(mobile.matches?.22:.54)+h*.08*Math.sin(t*.57);
+  const span=mobile.matches?w*.38:w*.24;
+  for(let x=gap*.5;x<w;x+=gap){
+    for(let y=gap*.5;y<h;y+=gap){
+      const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy)/span;
+      if(r>1.35)continue;
+      const pressure=Math.exp(-2.7*r*r)*(1+.16*Math.cos(t*2-10*r));
+      ctx.beginPath();
+      ctx.arc(x+dx*pressure*.34,y+dy*pressure*.34,.65+gap*.087*pressure,0,Math.PI*2);
+      ctx.fillStyle='rgba(192,218,255,'+(clamp((1.35-r)*1.6)*(.18+.57*pressure))+')';
+      ctx.fill();
+    }
+  }
+}
+function tick(t){
+  if(paused||!visible)return;
+  if(t-last>=33){elapsed+=Math.min(60,t-last)/1000;draw(elapsed);last=t}
+  loop=requestAnimationFrame(tick);
+}
+function start(){
+  cancelAnimationFrame(loop);
+  document.documentElement.classList.toggle('still',paused);
+  get('.motion span').textContent=paused?'Play motion':'Pause motion';
+  get('.motion').setAttribute('aria-label',get('.motion span').textContent);
+  layout();
+  if(visible){draw(elapsed);if(!paused)loop=requestAnimationFrame(tick)}
+}
+get('.motion').onclick=()=>{paused=!paused;start()};
+pref.onchange=()=>{paused=pref.matches;start()};
+start();
+new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;start()}).observe(canvas);
+</script>
+</body></html>
