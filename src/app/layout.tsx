@@ -25,11 +25,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="size-2.5 rounded-sm bg-mint" aria-hidden />
               facio
             </Link>
-            <nav className="flex items-center gap-6 text-sm font-medium text-mute">
-              <Link href="/physical-ai-marketplace" className="transition-colors hover:text-ink">
-                Physical AI Marketplace
-              </Link>
-            </nav>
           </div>
         </header>
         <main className="flex-1">{children}</main>
