@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks commits that add any of the 20 "AI slop" signs to a website file.
+exec node scripts/design-rules.mjs --staged

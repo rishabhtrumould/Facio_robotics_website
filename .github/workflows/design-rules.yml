@@ -1,0 +1,20 @@
+name: Website design rules
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  design-rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test test/design-rules.test.js
+      - run: node scripts/design-rules.mjs --base "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}
