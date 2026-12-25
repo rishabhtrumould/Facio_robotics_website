@@ -82,7 +82,9 @@ h1 span{display:block;margin-top:.48em;color:#bac6d6;font-size:.49em;line-height
 .future h2+h2{margin-top:.22em;color:#b0bfd4;max-width:19ch}
 .future p{margin-top:2em;max-width:36ch;color:#d1d8e3}
 footer{background:#040711;margin:0;padding:2rem var(--pad);border-top:1px solid #ffffff1f}
+footer{justify-content:space-between;flex-wrap:wrap;gap:.6rem 2rem}
 footer .brand{font-size:1.55rem}
+footer .who{color:#b0bfd4;font-size:.95rem}
 .still *{animation-play-state:paused!important}
 @media(max-width:1050px){
 :root{--pad:5vw}.story{grid-template-columns:50% 50%}.note{padding-left:5vw}
@@ -130,7 +132,7 @@ h1{font-size:min(13.6vw,8.6svh);line-height:1.025}h1 span{font-size:.525em}
 <div class="down" aria-hidden="true"></div></section>
 <section class="lead"><div>
 <h2>The hospital already had robots.</h2>
-<div><p>In the hospital basement, our founder saw a worker pushing a cart of radioactive waste from cancer treatment.</p>
+<div><p>In the hospital basement, our founder, Rishabh Aggarwal, saw a worker pushing a cart of radioactive waste from cancer treatment.</p>
 <p>A radiation alarm sounded. Red lights flashed. The worker silenced it and kept walking.</p></div></div></section>
 <section class="story" aria-label="Work in the field">
 <div aria-hidden="true" class="frame"><img src="/facio/hospital.jpg" alt="Hospital worker pushing a closed cart marked for radioactive waste" class="on" style="--x:70%;--mobile:72%" fetchpriority="high">
@@ -154,7 +156,7 @@ h1{font-size:min(13.6vw,8.6svh);line-height:1.025}h1 span{font-size:.525em}
 <p>Facio is building robots with a sense of touch and human-like reflexes. We’re starting in hospitals.</p>
 </section>
 </main>
-<footer><span class="brand"><i class="mark" aria-hidden="true"></i>Facio</span></footer>
+<footer><span class="brand"><i class="mark" aria-hidden="true"></i>Facio</span><span class="who">Rishabh Aggarwal, Founder and CEO</span></footer>
 <script>
 const get=s=>document.querySelector(s),list=s=>Array.from(document.querySelectorAll(s));
 const frames=list('.frame img'),notes=list('.note');
